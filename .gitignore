@@ -1,0 +1,9 @@
+__pycache__/
+source/out/
+source/void80/VOID80MB.ASM
+source/void80/game_mb.src
+source/mega80/MEGA80.ASM
+source/mega80/MEGA80.COM
+emulator/third_party/
+emulator/build/
+emulator/libbeast.so

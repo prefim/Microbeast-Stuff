@@ -1,0 +1,7 @@
+# keep every byte: the paste files and listings rely on their line endings
+paste/* -text
+asm/* -text
+com/* binary
+*.pkl binary
+*.gif binary
+*.png binary
