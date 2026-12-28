@@ -11,13 +11,14 @@ For anyone writing programs for the MicroBeast, or changing these ones. The best
 - A: is ROM and B: is RAM
 - The speaker is bit 3 of port 24H. Keep the other bits as they were: they belong to the serial port
 - The keyboard is read at port 0, with the row on the top half of the address: `MVI A,row` then `IN 0`. A pressed key reads as 0
-- Fixed BIOS calls in 1.6 and later: FDFA version, FDF7 play a note (D octave 2-6, E 0-11, C tenths), FDD6 write an LED character (HL segments, A column), FDD3 LED brightness
+- Fixed BIOS calls in 1.6 and later: FDFA version, FDF7 play a note (D octave 2-6, E 0-11, C tenths), FDD6 write an LED character (HL segments, A column), FDD3 LED brightness, FDD0 read the clock (HL = 7 bytes in BCD: second, minute, hour, day of the week, day, month, year)
 
 ## Traps
 
 - `STAT CON:=BAT:` locks PuTTY out. With no character waiting, the BIOS waits on the MicroBeast's keyboard. Use `TTY:`
 - Normal console output also goes to the LEDs, which is slow and shows colour codes as rubbish. `source/common/BEASTIO.INC` goes straight to the serial chip and accepts both keyboards
 - Setting the IOBYTE to 42H sends BIOS output to the LEDs only
+- The BIOS only redraws an LED character when it changes, so anything you wrote to the LEDs directly can stay behind
 - After writing to the LEDs directly, print 24 stars and then 24 spaces with the IOBYTE at 42H, so the BIOS catches up
 - Installing GET takes two pastes because DOWNLOAD searches the directory and creates the file after the colon. On a drive with files on it, that takes long enough to lose characters
 - RC2014 programs that read buttons on port 0 will read the keyboard instead
@@ -41,6 +42,7 @@ On Linux, with git, g++, Python 3 and Pillow:
 ```
 sh emulator/setup.sh        # fetches the firmware and builds the emulator
 python emulator/test.py     # installs every paste file on three firmware versions
+python emulator/test_chess.py   # checks the chess moves against known answers
 python emulator/film.py     # makes the pictures. Also needs ffmpeg
 ```
 
@@ -79,6 +81,33 @@ python emulator/film.py     # makes the pictures. Also needs ffmpeg
 4. Run `python source/build.py --install`
 
 There is about 5K free for longer words. The build stops with an error if the speech reaches 8000H.
+
+## Adding speech to a program
+
+`source/speech` is the voice from SPELLBEAST as a library, and `source/clock` is an example that uses it. Put `@PAGES@` at 200H, `@SPEECH@` with the code, `@SPEECHVAR@` with the variables and `@SOUNDS@` at the end. Then `SAY1` says one sound and `SAYQ` says a list of them with no gaps. The code and variables must be below 4000H. `words.py` lists what it can say, and is run in the same way as SPELLBEAST's `voice.py`.
+
+## SAY
+
+- **Text to words:** numbers, symbols and abbreviations become words. Anything without a vowel is spelled out
+- **Words to sounds:** first it looks in a list of over 500 awkward words. If the word isn't there, each letter has a tree of questions, such as "is the next letter E?", which ends in a sound. The trees were learned from 79,000 words. They take 15K
+- **Sounds to speech:** it has all 1,600 pairs of 40 sounds, from the middle of one to the middle of the next, with four frames for each. That comes to 16K, because each frame is two numbers from lists of 256 filter shapes, and a loudness. The filter is SPELLBEAST's
+- The pitch sinks along each phrase, lifts on the words that matter, and goes up at the end of a question
+
+**To teach it a word,** add it to `source/say/mywords.txt`, which explains how, then run `python source/build.py --install`. That needs only Python.
+
+`source/say/voice/make.sh` makes the voice and the trees again from scratch. The result depends a little on the texts it counts words in.
+
+## CHESS
+
+- The board is 128 bytes with 16 to a row, so a square AND 88H shows when a piece has moved off the edge
+- It looks ahead with alpha-beta search, one move deeper each time, then follows captures until things go quiet. It looks at about 600 positions a second
+- A position is judged on the pieces and how good each one's square is. Both are kept up to date as moves are made, so judging is nearly free
+- Moves are tried in order: the biggest capture first, then the move that worked best in a similar place
+- The LEVELS table sets how deep each level goes and how many positions it may look at. `pieces.py` holds the pictures, and `tables.py` the values of the squares
+
+## Classical tunes
+
+`source/classics/classics.py` reads [LilyPond](https://lilypond.org) scores, shares the notes between five voices and makes `.BT` files. `lily.py` understands enough of the language for the scores in that folder, and perhaps not for others. To add one, put the score in `scores` and add a line to `PIECES`. Notes go up an octave to suit the small speaker. Please only add music that is out of copyright, from a score that you may share.
 
 ## JUKEBOX and its tune files
 

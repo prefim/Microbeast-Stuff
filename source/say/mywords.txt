@@ -1,0 +1,9 @@
+# Words for SAY to learn: the word, then its sounds. Put a 1 after the strongest vowel.
+# After changing this, run:  python source/build.py --install      There is room for about 200 more.
+#
+# Vowels:     aa (father, hot)  ae (cat)  ah (cup)  ao (law)  aw (cow)  ax (the a in about)  ay (my)  eh (bed)
+#             er (bird)  ey (day)  ih (sit)  iy (see)  ow (go)  oy (boy)  uh (book)  uw (too)
+# Consonants: b ch d dh (this) f g hh (hat) jh (jump) k l m n ng p r s sh t th (thin) v w y z zh (vision)
+gif     g ih1 f
+putty   p ah1 t iy
+github  g ih1 t hh ah b

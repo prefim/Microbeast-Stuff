@@ -26,6 +26,7 @@ save('DROP80',beastify(R('drop80/DROP80.ASM'),'DROP80')); save('DEEP80',beastify
 run('mega80','build.py'); save('MEGA80',beastify(R('mega80/MEGA80.ASM'),'MEGA80'))
 run('void80','build_mb.py'); save('VOID80',beastify(R('void80/VOID80MB.ASM'),'VOID80'))
 run('bigbeast','build_big.py'); run('roadhog','build_hog.py'); run('jukebox','build_juke.py'); run('spell','build_spell.py')
+run('clock','build_clock.py'); run('copybeast','build_copy.py'); run('say','build_say.py'); run('chess','build_chess.py'); run('classics','classics.py')
 bad=0
 for f in sorted(os.listdir('out')):
     n,e=os.path.splitext(f)

@@ -8,11 +8,15 @@ Games, demos and tools for the [Feersum MicroBeast](https://github.com/atoone/Mi
 |---|---|---|---|
 | [**BIGBEAST**](#bigbeast) | The MicroBeast megademo, with music and drums | `BIGBEAST.txt` | `BIGBEAST` |
 | [**SPELLBEAST**](#spellbeast) | A talking spelling toy. The Z80 makes the voice itself. No PC needed | `SPELL.txt` | `SPELL` |
+| [**CHESS**](#chess) | Plays chess at five levels, or plays itself | `CHESS.txt` | `CHESS` |
+| [**SAY**](#say) | Speaks anything you type, or reads a file aloud | `SAY.txt` | `SAY` |
+| [**CLOCK**](#clock) | A talking clock with chimes and an alarm | `CLOCK.txt` | `CLOCK` |
+| [**COPYBEAST**](#copybeast) | A memory game with lights and notes. No PC needed | `COPY.txt` | `COPY` |
 | [**ROADHOG**](#roadhog) | A racing game on the LED display. No PC needed | `ROADHOG.txt` | `ROADHOG` |
 | [**VOID80**](#void80) | Solid 3D space trading and combat | `VOID80.txt` | `VOID80` |
 | [**DEEP80**](#deep80) | A torchlit dungeon roguelike | `DEEP80.txt` | `DEEP80` |
 | [**DROP80**](#drop80) | Falling blocks | `DROP80.txt` | `DROP80` |
-| [**JUKEBOX**](#jukebox) | Plays beeper tunes from the disk | `JUKEBOX.txt` and `BIGBEAST-BT.txt` | `JUKEBOX` |
+| [**JUKEBOX**](#jukebox) | Plays beeper tunes from the disk, with six included | `JUKEBOX.txt` and the `-BT.txt` files | `JUKEBOX` |
 | [**BEASTIE**](#beastie) | LEDs, sound and colour in one small demo | `BEASTIE.txt` | `BEASTIE` |
 | **MEGA80** | The RC2014 megademo that BIGBEAST grew from | `MEGA80.txt` | `MEGA80` |
 | [**GET**](#get) | Receives files pasted into PuTTY, and checks them | See [Installing](#installing) | `GET` |
@@ -39,6 +43,8 @@ You only do steps 1 to 5 once.
 Drive B: always powers up empty, and `A:RESTORE` brings your saved copy back. With firmware 1.7 or later, `A:SETOPTS` makes that automatic: press a key, then Y N Y Y. It will also start CP/M and turn on PuTTY typing for you.
 
 After adding files, run `A:WRITE` again.
+
+**They won't all fit at once.** Drive B: holds 246K and everything here comes to 290K. Leaving out MEGA80 and one or two others is enough. `ERA NAME.COM` makes room by deleting a file.
 
 ---
 
@@ -78,6 +84,71 @@ This is in the spirit of the talking spelling toys of 1978. They had a special s
 There are 80 words over four levels, from CAT to CHRYSANTHEMUM. Enter checks a word, Backspace rubs out, Up says it again, and Down or Esc goes back to the menu. All the keys work on the MicroBeast's keyboard or in PuTTY, and it is happy at any speed.
 
 You can [teach it other words](docs/TECHNICAL.md#spellbeast).
+
+## CHESS
+
+![CHESS](images/chess.gif)
+
+Type the two squares, such as `e2e4`, in PuTTY or on the MicroBeast's keyboard. The LEDs show its move on the left and yours on the right, so you can also play on a real board with no PC. It knows castling, en passant, promotion and draws, and a few openings so that games differ.
+
+| Key | Action |
+|---|---|
+| 0 | No players: it plays itself, one game after another. Any other key takes over |
+| L | Level, from 1 to 5 |
+| U / S | Take back a move / swap sides |
+| N | New game |
+| M | Stop thinking and move now |
+| V | Sound on or off |
+| Q | Quit |
+
+Levels 1 and 2 take a few seconds, 3 about 10 seconds, 4 about 30, and 5 can take nearly two minutes. It starts at 3.
+
+## SAY
+
+![SAY](images/say.png)
+
+SPELLBEAST can only say the words it was given. SAY can say anything. [Hear it](sounds/say.wav) (recorded from the emulator).
+
+```
+SAY HELLO WORLD
+SAY @README.TXT
+SAY
+```
+
+The second one reads a text file aloud, a sentence at a time. The third asks for things to say. Any key stops it talking. It understands numbers, years, money, `21st`, `CP/M` and file names.
+
+At the `Say>` prompt, Enter on its own repeats the last thing and Q quits. You can change the voice too:
+
+| Type | |
+|---|---|
+| /H /L /R /N | High, low, robot, normal |
+| /F /S /M | Fast, slow, medium |
+| /1 to /4 | Loudness. 3 is the clearest, 4 the loudest |
+
+It thinks before each sentence, for a little longer than the sentence takes to say. It will get some words wrong, but you can [teach it better](docs/TECHNICAL.md#say).
+
+## CLOCK
+
+![CLOCK](images/clock.png)
+
+Shows the date and time from the MicroBeast's own clock chip, chimes on the hour and says the time. [Hear it](sounds/clock.wav) (recorded from the emulator).
+
+| Key | Action |
+|---|---|
+| D | Say the date |
+| S | Set the time: four digits, such as 1742 |
+| A | Set the alarm, or Enter for none |
+| C | Chimes on or off. They are silent from 11 at night to 8 in the morning |
+| Q | Quit |
+| Any other key | Say the time |
+
+It can't change the date.
+
+## COPYBEAST
+
+![COPYBEAST](images/copybeast.gif)
+
+Watch and listen, then repeat the pattern with keys 1 to 4. It gets longer and faster. You have six seconds for each key. It's quickest to play straight from the LEDs, on the MicroBeast's own keyboard. Q quits.
 
 ## ROADHOG
 
@@ -161,7 +232,18 @@ Finds every tune (`.BT` file) on the disk and lists up to 16 of them, on the scr
 | Enter | Play it. Any key stops it |
 | Q | Quit |
 
-The BIGBEAST tune is included. Music from old games isn't, because it isn't ours to share, but if you have the tape files you can **[rip your own](ripper/README.md)**:
+Six tunes are included. [Hear the Blue Danube](sounds/danube.wav) (recorded from the emulator).
+
+| Paste this | Tune |
+|---|---|
+| `BIGBEAST-BT.txt` | The BIGBEAST megademo tune |
+| `DANUBE-BT.txt` | The Blue Danube, by Johann Strauss |
+| `ELISE-BT.txt` | Für Elise, by Beethoven |
+| `PRELUDE-BT.txt` | Prelude in C, by J S Bach |
+| `RAGTIME-BT.txt` | The Entertainer, by Scott Joplin |
+| `TOCCATA-BT.txt` | Toccata in D minor, by J S Bach |
+
+The classical ones were arranged for five voices from public domain scores, and you can [add more](docs/TECHNICAL.md#classical-tunes). Music from old games isn't included, because it isn't ours to share, but if you have the tape files you can **[rip your own](ripper/README.md)**:
 
 ```
 python ripper/rip.py AGENTX.TAP
@@ -215,10 +297,10 @@ Change PuTTY to match (Change Settings > Serial > Speed), then press Enter. If y
 | `tools` | The assembler, and the packer for GET |
 | `ripper` | [Makes JUKEBOX tunes](ripper/README.md) from your own ZX Spectrum tapes |
 | `emulator` | Runs the real MicroBeast firmware without a window, for testing and for making the pictures |
-| `sounds` | What SPELLBEAST sounds like |
+| `sounds` | What the talking programs and a tune sound like |
 | `docs` | [How it all works](docs/TECHNICAL.md), and the traps to avoid |
 
-Every file has been installed and checked on emulated machines with firmware 1.6, 1.7 and 1.8, and most of them have been played on a real, hand-built MicroBeast.
+Every file has been installed and checked on emulated machines with firmware 1.6, 1.7 and 1.8, and most of them have been run on a real, hand-built MicroBeast.
 
 Got an RC2014 as well? The originals of VOID80, DEEP80 and MEGA80 are at [RC2014-Stuff](https://github.com/prefim/RC2014-Stuff).
 

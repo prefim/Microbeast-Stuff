@@ -130,7 +130,34 @@ def spellbeast():
         b.send(c[0]); f.roll(.8)
     f.roll(2.5); f.save('spellbeast')
 def jukebox():
-    b,f=go(['JUKEBOX','BIGBEAST-BT'],'JUKEBOX',fast=False,ms=100,wait=2500); f.roll(.5); f.f[-1].save(H+'/../images/jukebox.png')
+    b,f=go(['JUKEBOX','BIGBEAST-BT','DANUBE-BT','ELISE-BT','PRELUDE-BT','RAGTIME-BT','TOCCATA-BT'],'JUKEBOX',fast=False,ms=100,wait=3500); f.t.feed(b.out()); b.send('\x1b[B'); f.roll(1); f.f[-1].save(H+'/../images/jukebox.png')
+def clock():
+    b,f=go(['CLOCK'],'CLOCK',fast=False,wait=9000); f.t.feed(b.out()); b.send('s1742'); b.run(9000); b.send('a0730'); b.run(9000); f.roll(2.5); f.f[-1].save(H+'/../images/clock.png')
+def say():
+    b,f=go(['SAY'],'SAY',fast=False,wait=9000); f.t.feed(b.out())
+    for l in("Hello, I am your MicroBeast.\r","/r\r","Resistance is useless!\r","/n\r","It is 2026 and I can talk"):
+        for c in l: b.send(c); b.run(60)
+        b.run(12000 if l[-1]=='\r' else 1500)
+    f.take(); f.f[-1].save(H+'/../images/say.png')
+def copybeast():
+    b,f=go(['COPY'],'COPY',fast=False,ms=80,wait=2500); v=Vars(b,'COPY'); f.roll(1); b.send(' ')
+    for n in range(1,6):
+        for i in range(400):
+            f.roll(.08)
+            if 'Your turn' in ''.join(c[0] for c in f.t.g[16]): break
+        f.roll(.3)
+        f.t.g[16]=[(' ',7,0)]*80
+        for i in range(n): b.send('1234'[v.byte('SEQ',i)]); f.roll(.45)
+    f.save('copybeast')
+def chess():
+    b,f=go(['CHESS'],'CHESS',fast=False,ms=250,wait=9000); v=Vars(b,'CHESS'); f.t.feed(b.out())
+    for i in range(4): b.send('l'); b.run(2200); f.t.feed(b.out())
+    f.take(); b.send('0')
+    while v.byte('HN')<24:
+        n=v.byte('HN')
+        while v.byte('HN')==n: b.run(50)
+        b.run(700); f.t.feed(b.out()); f.roll(.75)
+    f.save('chess')
 def roadhog():
     b,f=go(['ROADHOG'],'ROADHOG',fast=False,ms=60,ledonly=True,wait=1500); v=Vars(b,'ROADHOG')
     st=lambda:{v.y[s]:s for s in('SPLAY','SBANG','SOVER','SGRID','STITLE')}.get(v.word('STATE'))
@@ -158,6 +185,6 @@ def roadhog():
         if s=='SOVER': over+=1
         b.run(60); f.take()
     f.save('roadhog')
-A=dict(ROADHOG=roadhog,SPELL=spellbeast,BEASTIE=beastie,JUKEBOX=jukebox,DROP80=drop80,DEEP80=deep80,BIGBEAST=bigbeast,VOID80=void80)
+A=dict(CHESS=chess,SAY=say,CLOCK=clock,COPY=copybeast,ROADHOG=roadhog,SPELL=spellbeast,BEASTIE=beastie,JUKEBOX=jukebox,DROP80=drop80,DEEP80=deep80,BIGBEAST=bigbeast,VOID80=void80)
 if __name__=="__main__":
     for n in (sys.argv[1:] or A): A[n]()

@@ -30,7 +30,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-**SPELLBEAST's voice** was made with [Flite](https://github.com/festvox/flite), the small speech synthesiser from Carnegie Mellon University, and then turned into the TMS5100's format. No Texas Instruments speech is used, and SPELLBEAST has no connection with them. Flite's licence is:
+**The voices** of SPELLBEAST, CLOCK and SAY were made with [Flite](https://github.com/festvox/flite), the small speech synthesiser from Carnegie Mellon University, using its `kal` voice. For SPELLBEAST and CLOCK it was then turned into the TMS5100's format. No Texas Instruments speech is used, and these programs have no connection with them. SAY's rules for pronouncing words were learned from Flite's dictionary, which comes from the CMU Pronouncing Dictionary. Flite's licence is:
 
 ```
 Language Technologies Institute
@@ -63,7 +63,7 @@ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
 
-**The TMS5100's tables**, in `source/spell/chiptables.py`, and the model of the chip in `source/spell/voice/chip.c`, come from [MAME](https://github.com/mamedev/mame). They are copyright Frank Palazzolo, Couriersud and Jonathan Gevaryahu, under the 3-clause BSD licence:
+**The TMS5100's tables**, in `source/spell/chiptables.py`, and the models of the chip in `source/spell/voice/chip.c` and `source/say/voice/chip.c`, come from [MAME](https://github.com/mamedev/mame). They are copyright Frank Palazzolo, Couriersud and Jonathan Gevaryahu, under the 3-clause BSD licence:
 
 ```
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
@@ -76,6 +76,8 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 **A few bytes of the ZX Spectrum ROM**, about 100 of them, are in `ripper/games.py` and `ripper/chronos.py`. The old music players used them as random numbers for their drums. Amstrad have kindly given their permission for the redistribution of their copyrighted material but retain that copyright.
 
+**The scores** of Für Elise, the Toccata, The Entertainer and the Prelude in C, in `source/classics/scores`, are from the [Mutopia Project](https://www.mutopiaproject.org), and were placed in the public domain (CC0) by the people who typeset them: Stelios Samelis, Chris Sawer, Tobias Erbsland and one who is anonymous. The Blue Danube was arranged for this project, and that arrangement is public domain too.
+
 ## Not included
 
 `emulator/setup.sh` downloads these, and they keep their own licences:
@@ -86,4 +88,4 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ## A note on tunes
 
-The only tune included is our own. Music from old games belongs to its composers and publishers, so please don't add it here. The [ripper](ripper/README.md) makes tunes from tapes you already have, and contains none of the music itself.
+The tunes included are our own, or by composers who died long enough ago for their music to belong to everyone. Music from old games belongs to its composers and publishers, so please don't add it here. The [ripper](ripper/README.md) makes tunes from tapes you already have, and contains none of the music itself.

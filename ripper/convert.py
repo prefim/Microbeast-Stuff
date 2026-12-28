@@ -27,7 +27,7 @@ def convert(fr,s,rate=None):
         for v in range(V):
             per=fr[g[-1] if len(g)<3 else g[len(g)//2]][3][2*v]; on=mean(fr[i][3][2*v+1] for i in g)
             f=rate/per if per else 0; st=min(32767,round(f*s['shift'][v]*65536*eff/8e6))
-            duty=0 if on==0 else s['duty'][v] if 'duty' in s else max(2,min(s.get('cap',64),round(s.get('wide',5.3)*256*(on*s.get('pt',14)+s.get('po',11))/3.5e6*f)))
+            duty=0 if on==0 else round(on) if s.get('exact') else s['duty'][v] if 'duty' in s else max(2,min(s.get('cap',64),round(s.get('wide',5.3)*256*(on*s.get('pt',14)+s.get('po',11))/3.5e6*f)))
             k=steps.setdefault(st,len(steps))
             if last[v] is None or last[v][0]!=k: by+=[duty|128,k]; fl|=1<<v; last[v]=[k,duty]
             elif last[v][1]!=duty: by+=[duty]; fl|=1<<v; last[v][1]=duty
@@ -63,6 +63,7 @@ def convert(fr,s,rate=None):
     src=src.replace('@DRUMS@',"".join("\tDW\tDR%dX\n"%i for i in range(len(drums)))+"".join("DR%dX:"%i+dbs(k) for k,i in drums.items()))
     _,y=assemble(src.replace('@DATA@','')); base=y['DATA']; d=bytearray()
     for x in out: d+=x if isinstance(x,bytes) else bytes([128,(base+x[0])&255,(base+x[0])>>8,x[1]])
-    d.append(255); b,_=assemble(src.replace('@DATA@',dbs(d))); b=b[0xF00:]
+    d.append(255); src=src.replace('@DATA@',dbs(d)); b,_=assemble(src); b=b[0xF00:]
+    if 'asm' in s: open(s['asm'],'w',newline='').write(src.replace('\n','\r\n'))
     assert len(steps)<=256 and len(drums)<128 and 0x1000+len(b)<0xB000,"too big"
     return b

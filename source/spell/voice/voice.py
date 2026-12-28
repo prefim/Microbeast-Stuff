@@ -12,6 +12,12 @@ def bits(fr):
         if same: continue
         for j,n in enumerate((5,5,4,4,4,4,4,3,3,3)[:10 if f[1] else 4]): put(f[2+j],n)
     b+= [0]*(-len(b)%8); return bytes(sum(b[i+k]<<k for k in range(8)) for i in range(0,len(b),8))
+def make(items,out):
+    """items: name, words (or sounds, if they start with a /), and how much to stretch them. Writes the file that the programs are built from"""
+    r=[]
+    for n,t,st in items: f=[[0]*12]*int(t[1:])+[[15]+[0]*11] if t[:1]=='~' else encode(say('pau '+t[1:]+' pau',phones=True,stretch=st) if t[0]=='/' else say(t,stretch=st)); r.append((n,min(160,bestgain(f)) if t[:1]!='~' else 16,len(f),bits(f).hex()))
+    open(out,'w').write("# name, loudness gain, frames, then the speech in the TMS5100's format\n"+"".join("%s %d %d %s\n"%x for x in r))
+    print(out,len(r),"sounds,",sum(len(x[3])//2+2 for x in r),"bytes,",sum(x[2] for x in r)/40,"seconds"); return r
 def allsounds():
     o=[]
     for l,p in LETTERS.items():
