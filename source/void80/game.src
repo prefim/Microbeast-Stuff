@@ -1,0 +1,2177 @@
+def abs_(a):
+    if a < 0:
+        return -a
+    return a
+
+def bar(k, r, c, v, col):
+    # eight cell gauge, only redrawn when it changes
+    if hb[k] == v:
+        return
+    hb[k] = v
+    at(r, c)
+    pap(col)
+    for i in range(8):
+        if i == v:
+            pap(238)
+        putch(32)
+
+def proj(x, y, z):
+    while z >= 2048:
+        x = x >> 4
+        y = y >> 4
+        z = z >> 4
+    while z >= 256:
+        x = x >> 1
+        y = y >> 1
+        z = z >> 1
+    while z < 128:
+        x = x << 1
+        y = y << 1
+        z = z << 1
+    t = RECZ[z]
+    qx = mulsh(x, t) >> 1
+    qy = mulsh(y, t) >> 1
+    if qx > 200:
+        qx = 200
+    if qx < -200:
+        qx = -200
+    if qy > 200:
+        qy = 200
+    if qy < -200:
+        qy = -200
+    qx = qx + 40
+    qy = 17 - qy
+
+def plot(x, y, c):
+    if x >= 0 and x < 80 and y >= 0 and y < 34:
+        ha = x
+        hb1 = x + 1
+        hy = y
+        polc = c * 17
+        span()
+
+def mark(x, y, g, c):
+    # character g if the sky is empty there, otherwise a block of colour c
+    if x < 0 or x > 79 or y < 0 or y > 33:
+        return
+    k = (y >> 1) * 80 + x
+    if vb[k] == 0 or vb[k] >= 224 and vb[k] < 240:
+        vb[k] = 224 + g
+    else:
+        plot(x, y, c)
+
+def setm(i):
+    # the three axes of object i as small numbers
+    m3 = rx[i] >> 7
+    m4 = ry[i] >> 7
+    m5 = rz[i] >> 7
+    m6 = nx[i] >> 7
+    m7 = ny[i] >> 7
+    m8 = nz[i] >> 7
+    m0 = (fmul(m4, m8) - fmul(m5, m7)) >> 7
+    m1 = (fmul(m5, m6) - fmul(m3, m8)) >> 7
+    m2 = (fmul(m3, m7) - fmul(m4, m6)) >> 7
+
+def tidy(i):
+    # keep the axes unit length and square to each other
+    a = nx[i] >> 7
+    b = ny[i] >> 7
+    c = nz[i] >> 7
+    e = (16129 - (fmul(a, a) + fmul(b, b) + fmul(c, c))) >> 8
+    nx[i] = nx[i] + mulsh(nx[i], e)
+    ny[i] = ny[i] + mulsh(ny[i], e)
+    nz[i] = nz[i] + mulsh(nz[i], e)
+    p = rx[i] >> 7
+    q = ry[i] >> 7
+    r = rz[i] >> 7
+    e = (16129 - (fmul(p, p) + fmul(q, q) + fmul(r, r))) >> 8
+    d = (fmul(a, p) + fmul(b, q) + fmul(c, r)) >> 7
+    rx[i] = rx[i] + mulsh(rx[i], e) - mulsh(nx[i], d)
+    ry[i] = ry[i] + mulsh(ry[i], e) - mulsh(ny[i], d)
+    rz[i] = rz[i] + mulsh(rz[i], e) - mulsh(nz[i], d)
+
+def turn(x, y, z):
+    # swing one vector round as the player rolls and climbs
+    if roll != 0:
+        x = x - mulsh(y, roll)
+        y = y + mulsh(x, roll)
+    if pitch != 0:
+        y = y - mulsh(z, pitch)
+        z = z + mulsh(y, pitch)
+    if yaw != 0:
+        x = x - mulsh(z, yaw)
+        z = z + mulsh(x, yaw)
+    tx = x
+    ty = y
+    tz = z
+
+def spin(i, a):
+    # object i rolls about its own nose
+    m = a
+    p = rx[i] >> 7
+    q = ry[i] >> 7
+    r = rz[i] >> 7
+    b = nx[i] >> 7
+    c = ny[i] >> 7
+    d = nz[i] >> 7
+    rx[i] = rx[i] + fmul((fmul(q, d) - fmul(r, c)) >> 7, m)
+    ry[i] = ry[i] + fmul((fmul(r, b) - fmul(p, d)) >> 7, m)
+    rz[i] = rz[i] + fmul((fmul(p, c) - fmul(q, b)) >> 7, m)
+
+def nod(i, a):
+    # object i lifts its nose
+    p = nx[i]
+    q = ny[i]
+    r = nz[i]
+    nx[i] = p + mulsh(rx[i], a)
+    ny[i] = q + mulsh(ry[i], a)
+    nz[i] = r + mulsh(rz[i], a)
+    rx[i] = rx[i] - mulsh(p, a)
+    ry[i] = ry[i] - mulsh(q, a)
+    rz[i] = rz[i] - mulsh(r, a)
+
+def dists(i):
+    # rough distance: the largest of the three
+    a = abs_(ox[i])
+    b = abs_(oy[i])
+    if b > a:
+        a = b
+    b = abs_(oz[i])
+    if b > a:
+        a = b
+    return a
+
+def draw(i):
+    x0 = ox[i]
+    y0 = oy[i]
+    z0 = oz[i]
+    if z0 < 100:
+        return
+    t = typ[i]
+    if abs_(x0) - 300 > z0:
+        return
+    if abs_(y0) - 300 > z0:
+        return
+    if z0 > FAR[t]:
+        proj(x0, y0, z0)
+        mark(qx, qy, 11, 10)
+        return
+    setm(i)
+    big = SCL[t]
+    v = VS[t]
+    n = VN[t]
+    for k in range(n):
+        a = MX[v + k]
+        b = MY[v + k]
+        c = MZ[v + k]
+        x = fmul(a, m0) + fmul(b, m3) + fmul(c, m6)
+        y = fmul(a, m1) + fmul(b, m4) + fmul(c, m7)
+        z = fmul(a, m2) + fmul(b, m5) + fmul(c, m8)
+        if big == 2:
+            x = x >> 5
+            y = y >> 5
+            z = z >> 5
+        elif big == 1:
+            x = x >> 6
+            y = y >> 6
+            z = z >> 6
+        else:
+            x = x >> 7
+            y = y >> 7
+            z = z >> 7
+        z = z + z0
+        vz[k] = z
+        if z >= 16:
+            proj(x + x0, y + y0, z)
+            wx[k] = qx
+            wy[k] = qy
+    # where the camera is, seen from the model
+    s = big
+    x = x0
+    y = y0
+    z = z0
+    while abs_(x) > 73 or abs_(y) > 73 or z > 73:
+        x = x >> 1
+        y = y >> 1
+        z = z >> 1
+        s = s + 1
+    a = -((fmul(x, m0) + fmul(y, m1) + fmul(z, m2)) >> 7)
+    b = -((fmul(x, m3) + fmul(y, m4) + fmul(z, m5)) >> 7)
+    c = -((fmul(x, m6) + fmul(y, m7) + fmul(z, m8)) >> 7)
+    # and the sunlight
+    x = nx[4] >> 7
+    y = ny[4] >> 7
+    z = nz[4] >> 7
+    d = (fmul(x, m0) + fmul(y, m1) + fmul(z, m2)) >> 7
+    e = (fmul(x, m3) + fmul(y, m4) + fmul(z, m5)) >> 7
+    g = (fmul(x, m6) + fmul(y, m7) + fmul(z, m8)) >> 7
+    f = FS[t]
+    n = f + FN[t]
+    while f < n:
+        p = FX[f]
+        q = FY[f]
+        r = FZ[f]
+        h = FD[f]
+        k = s - big - big
+        while k > 0:
+            h = h >> 1
+            k = k - 1
+        while k < 0:
+            h = h << 1
+            k = k + 1
+        if (fmul(p, a) + fmul(q, b) + fmul(r, c)) >> 7 > h:
+            v = FI[f]
+            m = FK[f]
+            k = 0
+            while k < m:
+                j = FL[v + k]
+                if vz[j] < 16:
+                    break
+                pxa[k] = wx[j]
+                pya[k] = wy[j]
+                k = k + 1
+            if k == m:
+                if FC[f]:
+                    poly(m, FC[f])
+                else:
+                    k = (fmul(p, d) + fmul(q, e) + fmul(r, g)) >> 7
+                    if k > 127:
+                        k = 127
+                    if t == 2:
+                        poly(m, ROK[(k + 128) >> 4])
+                    else:
+                        poly(m, LV[(k + 128) >> 4] + RAMP[t])
+        f = f + 1
+
+def star(i):
+    a = rnd(76) - 38
+    b = rnd(32) - 16
+    c = 9 + rnd(24)
+    sx[i] = fmul(a, c)
+    sy[i] = fmul(b, c)
+    sz[i] = c << 6
+
+def stars():
+    for i in range(10):
+        turn(sx[i], sy[i], sz[i])
+        sx[i] = tx
+        sy[i] = ty
+        sz[i] = tz - speed - 6
+        if sz[i] < 60:
+            star(i)
+        proj(sx[i], sy[i], sz[i])
+        if qx < 0 or qx > 79 or qy < 0 or qy > 33:
+            star(i)
+        else:
+            # only where the sky is empty, so stars stay behind everything
+            k = (qy >> 1) * 80 + qx
+            if vb[k] == 0:
+                vb[k] = 224
+
+def world():
+    # a planet far away, with its night side
+    # slot 4 holds the directions of the sun and the planet, kept at right angles
+    turn(rx[4], ry[4], rz[4])
+    rx[4] = tx
+    ry[4] = ty
+    rz[4] = tz
+    turn(nx[4], ny[4], nz[4])
+    nx[4] = tx
+    ny[4] = ty
+    nz[4] = tz
+    tidy(4)
+    plz = rz[4]
+    if plz < 4000:
+        return
+    proj(rx[4] >> 4, ry[4] >> 4, plz >> 4)
+    if qx < -10 or qx > 90 or qy < -10 or qy > 44:
+        return
+    for i in range(-9, 10):
+        y = qy + i
+        if y >= 0 and y < 34:
+            h = HW[i + 9]
+            a = qx - h
+            b = qx + h + 1
+            c = a + HT[i + 9]
+            if a < 0:
+                a = 0
+            if b > 80:
+                b = 80
+            if c < 0:
+                c = 0
+            if c > 80:
+                c = 80
+            hy = y
+            if a < c:
+                ha = a
+                hb1 = c
+                polc = 221
+                span()
+            if c < b:
+                ha = c
+                hb1 = b
+                polc = 204
+                span()
+
+def far():
+    a = rnd(100) - 50
+    return a << 6
+
+def fresh(i):
+    # a new visitor, some way off
+    ox[i] = far()
+    oy[i] = far()
+    oz[i] = 3800 + (rnd(100) << 4)
+    nx[i] = 0
+    ny[i] = 0
+    nz[i] = -16256
+    rx[i] = 0
+    ry[i] = 16256
+    rz[i] = 0
+    flee[i] = 0
+    ene[i] = 12 + (level << 1)
+    ovel[i] = 12 + rnd(8) + level
+    if boss and i == 1:
+        ene[i] = 75
+        ovel[i] = 26
+        note = 40
+        told = 16
+    if typ[i] == 2:
+        ene[i] = 6
+        ovel[i] = 5 + rnd(8)
+        nz[i] = 0
+        nx[i] = 16256
+
+def hurt(n):
+    flash = 1
+    if shield >= n:
+        shield = shield - n
+        return
+    n = n - shield
+    shield = 0
+    if energy > n:
+        energy = energy - n
+    else:
+        energy = 0
+
+def pilot(i):
+    # chase the player, shoot, break away when close
+    setm(i)
+    x = -ox[i]
+    y = -oy[i]
+    z = -oz[i]
+    n = 0
+    while abs_(x) > 73 or abs_(y) > 73 or abs_(z) > 73:
+        x = x >> 1
+        y = y >> 1
+        z = z >> 1
+    f = (fmul(x, m6) + fmul(y, m7) + fmul(z, m8)) >> 7
+    u = (fmul(x, m3) + fmul(y, m4) + fmul(z, m5)) >> 7
+    s = (fmul(x, m0) + fmul(y, m1) + fmul(z, m2)) >> 7
+    d = dists(i)
+    if dists(0) < 1700:
+        # nobody argues with the station's guns
+        flee[i] = 12
+    elif d < 2500 and rnd(120) == 0:
+        # break off now and then instead of circling for ever
+        flee[i] = 30 + rnd(20)
+    if flee[i]:
+        flee[i] = flee[i] - 1
+        u = -u
+        s = -s
+    elif d < 1000:
+        flee[i] = 24 + rnd(16)
+    elif f > 0 and abs_(u) < 14 and abs_(s) < 14 and d < 4500:
+        lock = 3
+    if f > 0 and d < 4500 and flee[i] == 0 and abs_(u) < 9 and abs_(s) < 9 and rnd(4) == 0:
+        # it fires, and hits about half the time
+        foe = i + 1
+        if rnd(2):
+            hurt(3 + level)
+    if f < 0 and abs_(u) < 6:
+        u = 20
+    if u > 4:
+        nod(i, 7)
+    if u < -4:
+        nod(i, -7)
+    # swing sideways, leaning into the turn
+    a = 0
+    if s > 4:
+        a = 7
+    if s < -4:
+        a = -7
+    if a:
+        nx[i] = nx[i] + fmul(m0, a)
+        ny[i] = ny[i] + fmul(m1, a)
+        nz[i] = nz[i] + fmul(m2, a)
+        spin(i, a)
+
+def burst(x, y):
+    # throw bits of wreckage outwards
+    bx = x
+    by = y
+    bt = 14
+    for i in range(28):
+        ex[i] = rnd(31) - 15
+        ey[i] = rnd(25) - 12
+
+def welcome():
+    # the station turns its bay towards the player
+    setm(0)
+    x = -ox[0]
+    y = -oy[0]
+    z = -oz[0]
+    while abs_(x) > 73 or abs_(y) > 73 or abs_(z) > 73:
+        x = x >> 1
+        y = y >> 1
+        z = z >> 1
+    f = (fmul(x, m6) + fmul(y, m7) + fmul(z, m8)) >> 7
+    u = (fmul(x, m3) + fmul(y, m4) + fmul(z, m5)) >> 7
+    if f < 0 and abs_(u) < 6:
+        u = 20
+    if u > 2:
+        nod(0, 5)
+    if u < -2:
+        nod(0, -5)
+    spin(0, 5)
+
+def boom(i):
+    # blow object i up
+    if oz[i] > 60:
+        proj(ox[i], oy[i], oz[i])
+        burst(qx, qy)
+    dead[i] = 50 + rnd(60)
+    if typ[i] == 1:
+        dead[i] = 100 + rnd(100) + ((8 - level) << 4)
+        a = 3 - i
+        if dead[a] and dead[a] < 100:
+            dead[a] = 100 + rnd(100)
+
+def move(i):
+    turn(nx[i], ny[i], nz[i])
+    nx[i] = tx
+    ny[i] = ty
+    nz[i] = tz
+    turn(rx[i], ry[i], rz[i])
+    rx[i] = tx
+    ry[i] = ty
+    rz[i] = tz
+    if typ[i] == 1:
+        pilot(i)
+    elif typ[i] == 0:
+        welcome()
+    else:
+        spin(i, 11)
+        nod(i, 5)
+    tidy(i)
+    a = ovel[i]
+    if typ[i] == 1 and dists(i) > 4500:
+        # hurry when far behind
+        a = 60
+    turn(ox[i] + (fmul(nx[i] >> 7, a) >> 6), oy[i] + (fmul(ny[i] >> 7, a) >> 6), oz[i] + (fmul(nz[i] >> 7, a) >> 6))
+    ox[i] = tx
+    oy[i] = ty
+    oz[i] = tz - (speed << 1)
+    d = dists(i)
+    if d > 14000:
+        if typ[i]:
+            fresh(i)
+        else:
+            # never let the station get lost
+            ox[i] = ox[i] - (ox[i] >> 4)
+            oy[i] = oy[i] - (oy[i] >> 4)
+            oz[i] = oz[i] - (oz[i] >> 4)
+    if typ[i]:
+        if d < 190:
+            hurt(20)
+            boom(i)
+    elif d < 900:
+        if oz[i] > 0 and nz[i] < -11000:
+            if speed > 16:
+                told = 7
+                note = 4
+            elif abs_(ox[i]) > 190 or abs_(oy[i]) > 190:
+                told = 8
+                note = 4
+        elif oz[i] > 0:
+            told = 8
+            note = 4
+        if d < 560:
+            if oz[i] > 0 and nz[i] < -11000 and speed <= 16 and abs_(ox[i]) < 200 and abs_(oy[i]) < 200:
+                docked = 1
+            elif d < 430:
+                hurt(8)
+                speed = 0
+                if oz[i] > 0:
+                    oz[i] = oz[i] + 260
+                else:
+                    oz[i] = oz[i] - 260
+
+def earn(n):
+    cash = cash + n
+    if cash > 30000:
+        cash = 30000
+
+def bagged(i):
+    # a pirate is down
+    if kills < 1000:
+        kills = kills + 1
+    earn(30 + (level << 3))
+    note = 40
+    told = 1
+    if job == 2 and cur == jobat:
+        job = 3
+        told = 15
+    if boss and i == 1:
+        boss = 0
+        tale = 6
+        note = 90
+        told = 17
+        earn(1000)
+
+def shoot():
+    # the nearest ship under the sights takes the hit
+    heat = heat + 7 - (cooler << 1)
+    zap = 1
+    b = -1
+    d = 6000
+    for i in range(1, 4):
+        if dead[i] == 0 and oz[i] > 60 and oz[i] < d:
+            a = 150 + (oz[i] >> 4)
+            if abs_(ox[i]) < a and abs_(oy[i]) < a:
+                b = i
+                d = oz[i]
+    if b > 0:
+        hitat = b
+        a = GUN[laser]
+        if ene[b] > a:
+            ene[b] = ene[b] - a
+            if typ[b] == 1 and rnd(4) == 0:
+                flee[b] = 10
+        else:
+            boom(b)
+            if typ[b] == 1:
+                bagged(b)
+            else:
+                earn(5)
+                note = 40
+                told = 2
+
+def tri(a, b, c, d, e, f, k):
+    pxa[0] = a
+    pya[0] = b
+    pxa[1] = c
+    pya[1] = d
+    pxa[2] = e
+    pya[2] = f
+    poly(3, k)
+
+def effects():
+    if zap:
+        tri(8, 33, 15, 33, 40, 17, 187)
+        tri(64, 33, 71, 33, 40, 17, 187)
+        zap = 0
+    if mt:
+        # a missile homes in
+        i = mb
+        mt = mt - 1
+        if dead[i]:
+            mt = 0
+        elif oz[i] > 100:
+            proj(ox[i], oy[i], oz[i])
+            k = mt
+            mark(qx + (fmul(40 - qx, k) >> 3), qy + (fmul(33 - qy, k) >> 3), 6, 14)
+            mark(qx + (fmul(40 - qx, k + 1) >> 3), qy + (fmul(33 - qy, k + 1) >> 3), 2, 11)
+        if mt == 0 and dead[i] == 0:
+            if ene[i] > 30:
+                # only the Red Shrike can take a missile and live
+                ene[i] = ene[i] - 30
+                flee[i] = 20
+                burst(qx, qy)
+            else:
+                boom(i)
+                bagged(i)
+    if foe:
+        i = foe - 1
+        if oz[i] > 60:
+            proj(ox[i], oy[i], oz[i])
+            a = 40 + ((qx - 40) << 1)
+            tri(qx, qy, 30 + rnd(20), 33, 34 + rnd(20), 33, 187)
+        foe = 0
+    if bt:
+        r = 15 - bt
+        if r < 4:
+            # the fireball
+            a = r + 2
+            tri(bx - a - 2, by, bx + a + 2, by, bx, by - a, 255)
+            tri(bx - a - 2, by + 1, bx + a + 2, by + 1, bx, by + a, 187)
+        for i in range(28):
+            # white hot, then yellow, then red, then ash
+            a = BURN[r + (i & 3)]
+            if a:
+                x = fmul(ex[i], r)
+                y = fmul(ey[i], r)
+                if i < 16:
+                    # half of it is slower and hangs about
+                    x = x >> 1
+                    y = y >> 1
+                mark(bx + (x >> 3), by + (y >> 3), a, 11)
+        bt = bt - 1
+    if hitat:
+        # sparks fly off the target
+        for i in range(5):
+            mark(36 + rnd(9), 14 + rnd(7), 1 + rnd(5), 15)
+        hitat = 0
+    mark(35, 17, 9, 10)
+    mark(36, 17, 9, 10)
+    mark(44, 17, 9, 10)
+    mark(45, 17, 9, 10)
+    mark(40, 13, 10, 10)
+    mark(40, 21, 10, 10)
+
+def scene():
+    # furthest first
+    clr()
+    world()
+    for i in range(4):
+        done[i] = dead[i]
+    for k in range(4):
+        b = -1
+        d = 0
+        for i in range(4):
+            if done[i] == 0 and oz[i] > d:
+                d = oz[i]
+                b = i
+        if b < 0:
+            break
+        done[b] = 1
+        draw(b)
+
+def blip(i):
+    # where object i shows on the scanner, 0 for nowhere
+    if dead[i]:
+        return 0
+    a = ox[i] >> 9
+    b = oz[i] >> 11
+    if a > 11:
+        a = 11
+    if a < -11:
+        a = -11
+    if b > 2:
+        b = 2
+    if b < -2:
+        b = -2
+    return (22 - b) * 80 + 40 + a
+
+def grid(p):
+    r = 0
+    while p >= 80:
+        p = p - 80
+        r = r + 1
+    at(r, p)
+
+def scan():
+    for i in range(4):
+        p = blip(i)
+        k = 111
+        if oy[i] > 500:
+            k = 94
+        if oy[i] < -500:
+            k = 118
+        if p != bp[i] or k != bk[i]:
+            pap(17)
+            ink(24)
+            if bp[i]:
+                grid(bp[i])
+                if bp[i] == 1800:
+                    putch(43)
+                else:
+                    putch(32)
+            if p:
+                grid(p)
+                ink(BC[typ[i]])
+                putch(k)
+            bp[i] = p
+            bk[i] = k
+
+def words(k):
+    if k == 0:
+        pstr("                              ")
+    if k == 1:
+        pstr("   PIRATE DESTROYED! BOUNTY   ")
+    if k == 2:
+        pstr("       ASTEROID CLEARED       ")
+    if k == 3:
+        pstr("   HYPERDRIVE CHARGING...     ")
+    if k == 4:
+        pstr("       LASER OVERHEATED       ")
+    if k == 5:
+        pstr(" * PAUSED - PRESS ANY KEY *   ")
+    if k == 6:
+        pstr("     SHIELDS DOWN! EVADE!     ")
+    if k == 7:
+        pstr("    SLOW DOWN TO DOCK  ( - )  ")
+    if k == 8:
+        pstr("  LINE UP WITH THE YELLOW BAY ")
+    if k == 9:
+        pstr("    OUT OF RANGE - G CHART    ")
+    if k == 10:
+        pstr("        MISSILE AWAY!         ")
+    if k == 11:
+        pstr("   NO TARGET FOR A MISSILE    ")
+    if k == 12:
+        pstr(" ABANDON SHIP?  Y = YES       ")
+    if k == 13:
+        pstr("   CANNOT SKIP: SHIPS NEARBY  ")
+    if k == 14:
+        pstr("   DOCKING COMPUTER NOT READY ")
+    if k == 15:
+        pstr("  BOUNTY EARNED! NOW GO DOCK  ")
+    if k == 16:
+        pstr("  * THE RED SHRIKE IS HERE *  ")
+    if k == 17:
+        pstr("  THE RED SHRIKE IS NO MORE!  ")
+
+def gauges():
+    bar(0, 19, 11, shield >> 3, 39)
+    a = 34
+    if energy < 24:
+        a = 160
+    bar(1, 20, 11, (energy + 7) >> 3, a)
+    a = 214
+    if heat > 40:
+        a = 196
+    bar(2, 21, 11, heat >> 3, a)
+    bar(3, 22, 11, speed >> 2, 45)
+    if missiles != hk or cash != hc or fuel != hl:
+        hk = missiles
+        hc = cash
+        hl = fuel
+        pap(235)
+        ink(255)
+        at(19, 69)
+        num(cash)
+        at(20, 69)
+        num2(fuel)
+        at(21, 69)
+        num2(missiles)
+    if told != hn:
+        hn = told
+        at(18, 26)
+        pap(233)
+        ink(226)
+        words(told)
+    a = 0
+    if roll > 0:
+        a = 1
+    if roll < 0:
+        a = 2
+    if pitch > 0:
+        a = a + 4
+    if pitch < 0:
+        a = a + 8
+    if a != hr:
+        hr = a
+        at(22, 69)
+        pap(235)
+        ink(226)
+        if roll < 0:
+            putch(60)
+        else:
+            putch(32)
+        if pitch > 0:
+            putch(94)
+        elif pitch < 0:
+            putch(118)
+        else:
+            putch(45)
+        if roll > 0:
+            putch(62)
+        else:
+            putch(32)
+    if flash != hf:
+        hf = flash
+        if flash:
+            pstr("\x1b]P0380000")
+        else:
+            pstr("\x1b]P0000000")
+    flash = 0
+    # left four lights are energy, right four laser heat
+    a = 0
+    if energy > 0:
+        a = 128
+    if energy > 16:
+        a = 192
+    if energy > 32:
+        a = 224
+    if energy > 48:
+        a = 240
+    if heat > 8:
+        a = a + 1
+    if heat > 20:
+        a = a + 2
+    if heat > 34:
+        a = a + 4
+    if heat > 48:
+        a = a + 8
+    if lock:
+        # red alert: somebody has you in their sights
+        lock = lock - 1
+        a = 0
+        if tick & 1:
+            a = 255
+    outp(a)
+
+def panel():
+    for r in range(18, 25):
+        at(r, 1)
+        pap(235)
+        pstr("\x1b[K")
+    pap(17)
+    for r in range(20, 25):
+        at(r, 28)
+        pstr("                         ")
+    at(22, 40)
+    ink(24)
+    putch(43)
+    pap(235)
+    ink(51)
+    at(19, 3)
+    pstr("SHIELD")
+    at(20, 3)
+    pstr("ENERGY")
+    at(21, 3)
+    pstr("LASER")
+    at(22, 3)
+    pstr("SPEED")
+    at(19, 58)
+    pstr("CREDITS")
+    at(20, 58)
+    pstr("FUEL")
+    at(21, 58)
+    pstr("MISSILES")
+    at(22, 58)
+    pstr("HELM")
+    ink(244)
+    at(24, 3)
+    pstr("SPACE FIRE  M MISSILE")
+    at(24, 58)
+    pstr("H JUMP G CHART F FAST")
+    for i in range(6):
+        hb[i] = 99
+    for i in range(4):
+        bp[i] = 0
+    hk = -1
+    hn = 99
+    hr = 99
+    hf = 9
+
+def colours(k):
+    pstr("\x1b]P0000000\x1b]P630343c\x1b]P75a606c\x1b]P88c94a0\x1b]P9b8c0cc\x1b]PAe8f0ff\x1b]PBff3020\x1b]PC16285c\x1b]PD3c78c8\x1b]PEffffff\x1b]PFffd040")
+    if k:
+        pstr("\x1b]P1401408\x1b]P2782410\x1b]P3b03c18\x1b]P4e06828\x1b]P5ffa860")
+    else:
+        pstr("\x1b]P1103848\x1b]P2185a70\x1b]P32484a0\x1b]P44cb4d4\x1b]P5a8ecff")
+
+def blank():
+    pstr("\x1b[0m\x1b[2J\x1b[?25l")
+    for i in range(1360):
+        sb[i] = 0
+
+def sunset():
+    nx[4] = -7600
+    ny[4] = 9200
+    nz[4] = -11000
+    rx[4] = 3400
+    ry[4] = 2400
+    rz[4] = 15400
+    for i in range(12):
+        tidy(4)
+
+def intro():
+    # our ship arrives from the distance and turns for the crowd
+    blank()
+    colours(0)
+    at(19, 33)
+    ink(51)
+    pstr("V O I D   8 0")
+    at(21, 23)
+    ink(250)
+    pstr("TRADE  *  FIGHT  *  EXPLORE  *  SURVIVE")
+    at(22, 24)
+    ink(244)
+    pstr("SOLID 3D, LIVE ON A Z80, DOWN A WIRE")
+    at(24, 21)
+    ink(226)
+    pstr("SPACE NEW GAME   C SAVE CODE   Q QUIT")
+    typ[0] = 3
+    ox[0] = 0
+    oy[0] = 0
+    oz[0] = 4000
+    nx[0] = 0
+    ny[0] = 0
+    nz[0] = -16256
+    rx[0] = 0
+    ry[0] = 16256
+    rz[0] = 0
+    roll = 0
+    pitch = 0
+    yaw = 0
+    speed = 24
+    sunset()
+    for i in range(10):
+        star(i)
+    n = 0
+    while 1:
+        stir()
+        clr()
+        if oz[0] > 380:
+            oz[0] = oz[0] - (oz[0] >> 4) - 4
+        spin(0, 8)
+        nod(0, 6)
+        tidy(0)
+        draw(0)
+        stars()
+        flush()
+        n = n + 1
+        outp(SCANL[(n >> 1) & 15])
+        k = key()
+        if k == 32:
+            return 1
+        if k == 81:
+            return 0
+        if k == 67:
+            return 2
+        if inp() & 1:
+            return 1
+
+def push(a, d):
+    # a tap nudges, holding turns harder
+    if a == 0:
+        return d << 2
+    if d > 0:
+        return a + 6
+    return a - 6
+
+def launch():
+    # send a missile after the nearest pirate in front
+    told = 11
+    note = 10
+    if missiles == 0 or mt:
+        return
+    d = 9000
+    for i in range(1, 3):
+        if dead[i] == 0 and oz[i] > 100 and oz[i] < d and abs_(ox[i]) < oz[i] and abs_(oy[i]) < oz[i]:
+            d = oz[i]
+            mb = i
+            mt = 8
+    if mt:
+        missiles = missiles - 1
+        told = 10
+
+def steer(k):
+    # 1 up 2 down 3 right 4 left
+    # like a flight stick: forward dives, back climbs
+    if k == 1 or k == 87:
+        pitch = push(pitch, -1)
+    if k == 2 or k == 83:
+        pitch = push(pitch, 1)
+    if k == 3 or k == 68:
+        roll = push(roll, 1)
+    if k == 4 or k == 65:
+        roll = push(roll, -1)
+    if k == 90 or k == 44:
+        yaw = -4
+    if k == 88 or k == 46:
+        yaw = 4
+    if k == 43 or k == 61:
+        speed = speed + 4
+    if k == 45:
+        speed = speed - 4
+    if k == 32:
+        want = 1
+
+def drift(a):
+    # controls ease back to the middle
+    if a > 3:
+        return a - 3
+    if a < -3:
+        return a + 3
+    return 0
+
+def space(k):
+    # k = 0 leaving a station, 1 arriving by hyperspace
+    level = DNG[cur]
+    roll = 0
+    pitch = 0
+    yaw = 0
+    foe = 0
+    zap = 0
+    bt = 0
+    mt = 0
+    hitat = 0
+    flash = 0
+    note = 0
+    told = 0
+    jump = 0
+    docked = 0
+    speed = 16
+    sunset()
+    typ[0] = 0
+    typ[1] = 1
+    typ[2] = 1
+    typ[3] = 2
+    for i in range(4):
+        fresh(i)
+        dead[i] = 0
+    ovel[0] = 0
+    ox[0] = 0
+    oy[0] = 0
+    if k:
+        ox[0] = far() >> 1
+        oy[0] = far() >> 1
+        oz[0] = 9500
+    else:
+        # the bay is behind us, facing our way
+        oz[0] = -1300
+        nz[0] = 16256
+    lock = 0
+    boss = 0
+    if cur == 7 and tale == 5:
+        boss = 1
+    dead[1] = 70 + rnd(60) - (level << 3)
+    dead[2] = 200
+    for i in range(10):
+        star(i)
+
+def tunnel(n):
+    # rings rush past
+    for f in range(n):
+        clr()
+        for k in range(6):
+            a = (6 - k) * 9 - ((n - f) & 3) * 2
+            b = a * 3 >> 2
+            if a > 1:
+                pxa[0] = 40 - a
+                pya[0] = 17 - b
+                pxa[1] = 40 + a
+                pya[1] = 17 - b
+                pxa[2] = 40 + a
+                pya[2] = 17 + b
+                pxa[3] = 40 - a
+                pya[3] = 17 + b
+                c = ((k + (f >> 2)) & 3) + 1
+                if k == 5:
+                    c = 0
+                poly(4, c * 17)
+        flush()
+        outp(CHASE[f & 3])
+
+def reach(a, b):
+    # distance between two systems, in fuel
+    x = abs_(SPX[a] - SPX[b])
+    y = abs_(SPY[a] - SPY[b]) << 1
+    if y > x:
+        c = x
+        x = y
+        y = c
+    return x + (y >> 1)
+
+def skies():
+    # each system has its own colour of world
+    k = cur & 3
+    if k == 0:
+        pstr("\x1b]PC16285c\x1b]PD3c78c8")
+    if k == 1:
+        pstr("\x1b]PC4c2410\x1b]PDc87838")
+    if k == 2:
+        pstr("\x1b]PC144420\x1b]PD50a858")
+    if k == 3:
+        pstr("\x1b]PC3c1c54\x1b]PDa868c8")
+
+def cockpit():
+    blank()
+    colours(1)
+    skies()
+    panel()
+
+def alone():
+    # no pirates about?
+    if dead[1] and dead[2]:
+        return 1
+    return 0
+
+def fly():
+    cockpit()
+    space(0)
+    tunnel(14)
+    shield = 64
+    energy = 64
+    heat = 0
+    tick = 0
+    while energy > 0:
+        tick = tick + 1
+        stir()
+        want = 0
+        while 1:
+            k = key()
+            if k == 0:
+                break
+            if k == 81:
+                at(18, 26)
+                pap(233)
+                ink(196)
+                words(12)
+                hn = 99
+                k = 0
+                while k == 0:
+                    k = key()
+                if k == 89:
+                    return 0
+                break
+            if k == 80:
+                at(18, 26)
+                pap(233)
+                ink(226)
+                words(5)
+                hn = 99
+                while key() == 0:
+                    stir()
+                break
+            if k == 77:
+                launch()
+            if k == 71:
+                chart()
+                cockpit()
+                break
+            if k == 72 and jump == 0:
+                if dest != cur and reach(cur, dest) <= fuel:
+                    jump = 16
+                else:
+                    told = 9
+                    note = 12
+            if k == 70:
+                # skip ahead through empty space
+                d = dists(0)
+                if alone() == 0 or d < 2600:
+                    told = 13
+                    note = 8
+                else:
+                    oz[0] = oz[0] - 700
+                    oz[3] = oz[3] - 700
+            if k == 67:
+                told = 14
+                note = 10
+                if autodock and alone() and dists(0) < 6000:
+                    docked = 1
+            steer(k)
+        # the buttons can be held down
+        k = inp()
+        if k & 128:
+            steer(4)
+        if k & 64:
+            steer(3)
+        if k & 32:
+            steer(1)
+        if k & 16:
+            steer(2)
+        if k & 8:
+            steer(45)
+        if k & 4:
+            steer(43)
+        if k & 2 and mt == 0 and missiles:
+            launch()
+        if k & 1:
+            want = 1
+        if roll > 20:
+            roll = 20
+        if roll < -20:
+            roll = -20
+        if pitch > 14:
+            pitch = 14
+        if pitch < -14:
+            pitch = -14
+        if speed < 0:
+            speed = 0
+        if speed > 32:
+            speed = 32
+        for i in range(4):
+            if dead[i]:
+                dead[i] = dead[i] - 1
+                if dead[i] == 0:
+                    if typ[i] == 1 and (level < 4 and dead[3 - i] == 0 or dists(0) < 1800):
+                        dead[i] = 40
+                    else:
+                        fresh(i)
+            else:
+                move(i)
+        if docked:
+            tunnel(12)
+            return 1
+        if want:
+            if heat < 56:
+                shoot()
+            else:
+                told = 4
+                note = 12
+        scene()
+        effects()
+        stars()
+        flush()
+        if heat > 1:
+            heat = heat - 2
+        if (tick & 3) == 0 and shield < 64:
+            shield = shield + 1 + boost
+        if (tick & 15) == 0 and energy < 64:
+            energy = energy + 1
+        if jump:
+            jump = jump - 1
+            told = 3
+            note = 2
+            if jump == 0:
+                fuel = fuel - reach(cur, dest)
+                cur = dest
+                colours(0)
+                tunnel(26)
+                colours(1)
+                market()
+                skies()
+                space(1)
+        if shield == 0 and note == 0:
+            told = 6
+            note = 10
+        if note:
+            note = note - 1
+        else:
+            told = 0
+        gauges()
+        if tick & 1:
+            scan()
+        roll = drift(roll)
+        pitch = drift(pitch)
+        yaw = 0
+    # the end
+    burst(40, 17)
+    while bt:
+        clr()
+        effects()
+        stars()
+        flush()
+    outp(0)
+    at(18, 26)
+    pap(233)
+    ink(196)
+    pstr("  YOUR SHIP IS LOST - SPACE   ")
+    pstr("\x1b]P0000000")
+    while 1:
+        clr()
+        stars()
+        flush()
+        k = key()
+        if k == 32 or k == 81 or inp() & 1:
+            return 0
+
+def menukey():
+    # keys, or a fresh press on the board
+    k = key()
+    b = inp()
+    a = b & (255 - lastb)
+    lastb = b
+    if a & 128:
+        k = 4
+    if a & 64:
+        k = 3
+    if a & 32:
+        k = 1
+    if a & 16:
+        k = 2
+    if a & 1:
+        k = 32
+    return k
+
+def market():
+    # today's prices here
+    for g in range(8):
+        a = BASEP[g]
+        b = ADJ[(g << 2) + ECO[cur]]
+        pr[g] = a + b + rnd((a >> 3) + 3) - (a >> 4)
+        if b < 0:
+            stk[g] = 12 + rnd(18)
+        else:
+            stk[g] = rnd(7)
+
+def sysname(k):
+    if k == 0:
+        pstr("ARDEN   ")
+    if k == 1:
+        pstr("TALLOW  ")
+    if k == 2:
+        pstr("BRACK   ")
+    if k == 3:
+        pstr("MIRRA   ")
+    if k == 4:
+        pstr("KESTON  ")
+    if k == 5:
+        pstr("HALDER  ")
+    if k == 6:
+        pstr("QUILL   ")
+    if k == 7:
+        pstr("VESK    ")
+    if k == 8:
+        pstr("SABLE   ")
+    if k == 9:
+        pstr("NOVIK   ")
+    if k == 10:
+        pstr("DREXEL  ")
+    if k == 11:
+        pstr("LAST LAMP")
+
+def econame(k):
+    if k == 0:
+        pstr("FARMING   ")
+    if k == 1:
+        pstr("MINING    ")
+    if k == 2:
+        pstr("INDUSTRY  ")
+    if k == 3:
+        pstr("HIGH TECH ")
+
+def story(k):
+    if k == 0:
+        pstr("Green fields and honest prices.")
+    if k == 1:
+        pstr("It smells of sheep, even in orbit.")
+    if k == 2:
+        pstr("A world being sold by the bucket.")
+    if k == 3:
+        pstr("Glass cities. Everyone is polite.")
+    if k == 4:
+        pstr("The foundries never go quiet.")
+    if k == 5:
+        pstr("Old mines, older grudges.")
+    if k == 6:
+        pstr("They write poems about compilers.")
+    if k == 7:
+        pstr("Lock your hold. Count your fingers.")
+    if k == 8:
+        pstr("No sun to speak of. Good whisky.")
+    if k == 9:
+        pstr("Ships are built here, and stolen.")
+    if k == 10:
+        pstr("Pirates come here to retire.")
+    if k == 11:
+        pstr("The end of the chart. Welcome.")
+
+def rank():
+    if kills < 3:
+        pstr("ROOKIE ")
+    elif kills < 10:
+        pstr("SCOUT  ")
+    elif kills < 25:
+        pstr("PILOT  ")
+    elif kills < 50:
+        pstr("HUNTER ")
+    elif kills < 100:
+        pstr("ACE    ")
+    else:
+        pstr("LEGEND ")
+
+def purse():
+    # credits and hold on the bottom line
+    at(24, 3)
+    pap(16)
+    ink(250)
+    pstr("CREDITS ")
+    ink(226)
+    num(cash)
+    ink(250)
+    pstr("   HOLD ")
+    ink(226)
+    a = 0
+    for g in range(8):
+        a = a + own[g]
+    used = a
+    num2(a)
+    putch(47)
+    num2(hold)
+    ink(250)
+    pstr("   FUEL ")
+    ink(226)
+    num2(fuel)
+    pstr("/30")
+
+def parade(z):
+    # your ship turns slowly on the right of the screen
+    typ[0] = 3
+    oz[0] = z
+    ox[0] = 225
+    oy[0] = 0
+    spin(0, 7)
+    nod(0, 5)
+    tidy(0)
+    clr()
+    draw(0)
+    flush()
+
+def pose():
+    nx[0] = 9000
+    ny[0] = 0
+    nz[0] = -13500
+    rx[0] = 0
+    ry[0] = 16256
+    rz[0] = 0
+    roll = 0
+    pitch = 0
+    yaw = 0
+    sunset()
+
+def goods(g, k):
+    # one line of the trade screen, k = 1 if chosen
+    at(6 + g, 3)
+    pap(16)
+    ink(250)
+    if k:
+        ink(226)
+        putch(62)
+    else:
+        putch(32)
+    if g == 0:
+        pstr("GRAIN    ")
+    if g == 1:
+        pstr("WHISKY   ")
+    if g == 2:
+        pstr("ORE      ")
+    if g == 3:
+        pstr("METALS   ")
+    if g == 4:
+        pstr("MACHINES ")
+    if g == 5:
+        pstr("MEDICINE ")
+    if g == 6:
+        pstr("COMPUTERS")
+    if g == 7:
+        pstr("GEMS     ")
+    pstr("  ")
+    num(pr[g])
+    pstr("   ")
+    num2(stk[g])
+    pstr("     ")
+    if own[g]:
+        ink(46)
+    num2(own[g])
+
+def trade():
+    blank()
+    colours(0)
+    at(2, 3)
+    ink(51)
+    pstr("TRADE AT ")
+    sysname(cur)
+    at(4, 3)
+    ink(244)
+    pstr(" GOODS      PRICE   HERE   ABOARD")
+    at(16, 3)
+    pstr("UP DOWN CHOOSE   RIGHT BUY   LEFT SELL")
+    at(17, 3)
+    pstr("SPACE WHEN DONE")
+    c = 0
+    for i in range(8):
+        goods(i, i == 0)
+    purse()
+    pose()
+    while 1:
+        stir()
+        k = menukey()
+        g = c
+        if k == 1 and c > 0:
+            c = c - 1
+        if k == 2 and c < 7:
+            c = c + 1
+        if g != c:
+            goods(g, 0)
+            goods(c, 1)
+        if k == 3 and stk[c] and cash >= pr[c] and used < hold:
+            stk[c] = stk[c] - 1
+            own[c] = own[c] + 1
+            cash = cash - pr[c]
+            goods(c, 1)
+            purse()
+        if k == 4 and own[c]:
+            own[c] = own[c] - 1
+            if stk[c] < 99:
+                stk[c] = stk[c] + 1
+            # they pay a little less than they charge
+            earn(pr[c] - (pr[c] >> 4))
+            goods(c, 1)
+            purse()
+        if k == 32 or k == 13:
+            return
+        parade(640)
+
+def price(g):
+    if g == 0:
+        return 2
+    if g == 1:
+        return 60
+    if g == 2:
+        return 500
+    if g == 3:
+        if laser:
+            return 3000
+        return 900
+    if g == 4:
+        return 700
+    if g == 5:
+        return 1500
+    return 1000
+
+def fitted(g):
+    # nothing left to buy?
+    if g == 0:
+        return fuel >= 30
+    if g == 1:
+        return missiles >= 4
+    if g == 2:
+        return hold >= 40
+    if g == 3:
+        return laser >= 2
+    if g == 4:
+        return cooler >= 1
+    if g == 5:
+        return boost >= 1
+    return autodock >= 1
+
+def part(g, k):
+    at(6 + g, 3)
+    pap(16)
+    ink(250)
+    if k:
+        ink(226)
+        putch(62)
+    else:
+        putch(32)
+    if g == 0:
+        pstr("FUEL, ONE UNIT      ")
+    if g == 1:
+        pstr("HOMING MISSILE      ")
+    if g == 2:
+        pstr("BIGGER HOLD (40)    ")
+    if g == 3:
+        pstr("STRONGER LASER      ")
+    if g == 4:
+        pstr("LASER COOLING       ")
+    if g == 5:
+        pstr("SHIELD BOOSTER      ")
+    if g == 6:
+        pstr("DOCKING COMPUTER (C)")
+    pstr("  ")
+    if fitted(g):
+        ink(46)
+        pstr("FULL ")
+    else:
+        num(price(g))
+
+def yard():
+    blank()
+    colours(0)
+    at(2, 3)
+    ink(51)
+    pstr("SHIPYARD AT ")
+    sysname(cur)
+    at(4, 3)
+    ink(244)
+    pstr(" FITTING               PRICE")
+    at(16, 3)
+    pstr("UP DOWN CHOOSE   RIGHT BUY")
+    at(17, 3)
+    pstr("SPACE WHEN DONE")
+    c = 0
+    for i in range(7):
+        part(i, i == 0)
+    purse()
+    pose()
+    while 1:
+        stir()
+        k = menukey()
+        g = c
+        if k == 1 and c > 0:
+            c = c - 1
+        if k == 2 and c < 6:
+            c = c + 1
+        if g != c:
+            part(g, 0)
+            part(c, 1)
+        if k == 3 and fitted(c) == 0:
+            a = price(c)
+            if cash >= a:
+                cash = cash - a
+                if c == 0:
+                    fuel = fuel + 1
+                if c == 1:
+                    missiles = missiles + 1
+                if c == 2:
+                    hold = 40
+                if c == 3:
+                    laser = laser + 1
+                if c == 4:
+                    cooler = 1
+                if c == 5:
+                    boost = 1
+                if c == 6:
+                    autodock = 1
+                part(c, 1)
+                purse()
+        if k == 32 or k == 13:
+            return
+        parade(640)
+
+def pin(k, d):
+    # one system on the chart
+    a = 244
+    if reach(cur, k) <= fuel:
+        a = 46
+    if k == cur:
+        a = 51
+    if k == d:
+        a = 226
+    ink(a)
+    at(SPY[k], SPX[k])
+    if k == cur:
+        putch(64)
+    else:
+        putch(42)
+    putch(32)
+    sysname(k)
+
+def about(k):
+    at(20, 3)
+    ink(226)
+    sysname(k)
+    ink(250)
+    pstr("  ")
+    econame(ECO[k])
+    pstr(" DANGER ")
+    a = DNG[k]
+    for i in range(8):
+        ink(238)
+        if i < a:
+            ink(196)
+        putch(42)
+    ink(250)
+    pstr("  FUEL NEEDED ")
+    a = reach(cur, k)
+    ink(46)
+    if a > fuel:
+        ink(196)
+    num2(a)
+    ink(250)
+    pstr(" OF ")
+    num2(fuel)
+    pstr("\x1b[K")
+    at(21, 3)
+    ink(244)
+    story(k)
+    pstr("\x1b[K")
+
+def chart():
+    blank()
+    at(1, 3)
+    ink(51)
+    pstr("STAR CHART    @ YOU ARE HERE    GREEN IN RANGE")
+    for i in range(12):
+        pin(i, dest)
+    at(23, 3)
+    ink(244)
+    pstr("ARROWS CHOOSE   SPACE SETS THE COURSE, THEN PRESS H IN FLIGHT")
+    about(dest)
+    while 1:
+        stir()
+        k = menukey()
+        g = dest
+        if k == 1 or k == 4:
+            dest = dest - 1
+            if dest < 0:
+                dest = 11
+        if k == 2 or k == 3:
+            dest = dest + 1
+            if dest > 11:
+                dest = 0
+        if g != dest:
+            pin(g, dest)
+            pin(dest, dest)
+            about(dest)
+        if k == 32 or k == 13:
+            return
+
+def lobby():
+    blank()
+    colours(0)
+    at(2, 3)
+    ink(51)
+    pstr("DOCKED AT ")
+    sysname(cur)
+    at(3, 3)
+    ink(244)
+    story(cur)
+    at(5, 3)
+    ink(250)
+    econame(ECO[cur])
+    at(7, 3)
+    ink(226)
+    pstr("1  TRADE GOODS")
+    at(8, 3)
+    pstr("2  SHIPYARD")
+    at(9, 3)
+    pstr("3  STAR CHART")
+    at(10, 3)
+    pstr("4  JOBS AND NEWS")
+    if news:
+        ink(196)
+        pstr("  !")
+        ink(226)
+    at(11, 3)
+    pstr("5  SAVE CODE")
+    at(12, 3)
+    pstr("6  FLYING LESSON")
+    at(13, 3)
+    pstr("SPACE  LAUNCH")
+    at(15, 3)
+    ink(250)
+    pstr("RATING ")
+    ink(46)
+    rank()
+    ink(250)
+    pstr(" KILLS ")
+    ink(46)
+    num(kills)
+    at(16, 3)
+    ink(250)
+    pstr("COURSE ")
+    ink(46)
+    if dest == cur:
+        pstr("NONE SET")
+    else:
+        sysname(dest)
+    purse()
+    pose()
+
+def lesson():
+    blank()
+    at(2, 3)
+    ink(51)
+    pstr("FLYING LESSON")
+    ink(250)
+    at(4, 3)
+    pstr("ARROWS OR WASD   ROLL, DIVE AND CLIMB")
+    at(5, 3)
+    pstr("Z AND X          RUDDER, FOR FINE AIMING")
+    at(6, 3)
+    pstr("+ AND -          SPEED")
+    at(7, 3)
+    pstr("SPACE            FIRE LASERS, WATCH THE HEAT")
+    at(8, 3)
+    pstr("M                HOMING MISSILE")
+    at(9, 3)
+    pstr("G THEN H         CHOOSE A STAR, THEN JUMP TO IT")
+    at(10, 3)
+    pstr("F                FAST FORWARD WHEN NOBODY IS NEAR")
+    at(11, 3)
+    pstr("C                DOCKING COMPUTER, IF YOU HAVE ONE")
+    at(12, 3)
+    pstr("P AND Q          PAUSE, QUIT")
+    ink(226)
+    at(14, 3)
+    pstr("TO DOCK: POINT AT THE STATION'S YELLOW BAY, SLOW TO HALF")
+    at(15, 3)
+    pstr("SPEED OR LESS, AND FLY STRAIGHT IN.")
+    at(17, 3)
+    pstr("SCANNER: YOU ARE +, AHEAD IS UP. ^ IS ABOVE YOU, V BELOW.")
+    ink(244)
+    at(20, 3)
+    pstr("BOARD BUTTONS: LEFT RIGHT DIVE CLIMB SLOW FAST MISSILE FIRE")
+    at(23, 3)
+    pstr("PRESS ANY KEY")
+    while key() == 0:
+        stir()
+
+def prize():
+    # what a job pays
+    if job == 1:
+        return 50 + (DNG[jobat] * 35)
+    return 120 + (DNG[jobat] * 60)
+
+def arrived():
+    # settle any business on docking
+    news = 0
+    paid = 0
+    if job == 1 and jobat == cur or job == 3:
+        paid = prize()
+        earn(paid)
+        job = 0
+        news = 1
+    if tale < 7 and tale != 5 and TALE[tale] == cur:
+        tale = tale + 1
+        news = 2
+        if tale < 7:
+            earn(150)
+        else:
+            earn(5000)
+    # somebody always has work
+    offer = 1 + rnd(2)
+    offat = rnd(12)
+    while offat == cur or reach(cur, offat) > 30 or offer == 2 and DNG[offat] < 3:
+        offat = rnd(12)
+
+def tell(k):
+    # the story so far, k = chapter
+    if k == 0:
+        pstr("An old engineer at MIRRA is asking for")
+        at(5, 3)
+        pstr("a pilot who can keep a secret.")
+    if k == 1:
+        pstr("Professor Wren: 'The great lamp at the")
+        at(5, 3)
+        pstr("edge of the chart has gone dark. Fetch")
+        at(6, 3)
+        pstr("my lens from the miners at HALDER.'")
+    if k == 2:
+        pstr("The miners hand over a crate. It hums.")
+        at(5, 3)
+        pstr("'Get it mounted at the KESTON foundry.")
+        at(6, 3)
+        pstr("And watch your back. Others asked.'")
+    if k == 3:
+        pstr("The foundry sets the lens in steel.")
+        at(5, 3)
+        pstr("'The way there is lost. The poets at")
+        at(6, 3)
+        pstr("QUILL might still know the old route.'")
+    if k == 4:
+        pstr("They know it, but only as a song, and")
+        at(5, 3)
+        pstr("the last verse is missing. An old")
+        at(6, 3)
+        pstr("keeper at SABLE used to sing it.")
+    if k == 5:
+        pstr("The keeper sings it once. 'She wants")
+        at(5, 3)
+        pstr("that lens, the RED SHRIKE. She waits")
+        at(6, 3)
+        pstr("near VESK. You must settle it there.'")
+    if k == 6:
+        pstr("The Red Shrike is gone and the road is")
+        at(5, 3)
+        pstr("open. Take the lens to LAST LAMP.")
+    if k == 7:
+        pstr("You set the lens and throw the switch.")
+        at(5, 3)
+        pstr("Light pours out across twelve stars.")
+        at(6, 3)
+        pstr("They will tell this one for years.")
+
+def chore(j, w):
+    # describe a job
+    if j == 1:
+        pstr("CARRY A PARCEL TO ")
+    else:
+        pstr("SHOOT DOWN A PIRATE NEAR ")
+    sysname(w)
+
+def jobs():
+    blank()
+    colours(0)
+    at(2, 3)
+    ink(51)
+    pstr("JOBS AND NEWS")
+    at(4, 3)
+    ink(250)
+    if news == 2:
+        ink(226)
+    tell(tale)
+    at(9, 3)
+    ink(51)
+    pstr("YOUR JOB")
+    at(10, 3)
+    ink(250)
+    if paid:
+        ink(46)
+        pstr("DONE. YOU WERE PAID ")
+        num(paid)
+    elif job:
+        chore(job, jobat)
+        at(11, 3)
+        ink(46)
+        pstr("PAYS ")
+        num(prize())
+    else:
+        pstr("NONE")
+    at(13, 3)
+    ink(51)
+    pstr("ON OFFER HERE")
+    at(14, 3)
+    ink(250)
+    if job == 0 and offer:
+        chore(offer, offat)
+        at(15, 3)
+        ink(226)
+        pstr("A TO ACCEPT")
+    else:
+        pstr("NOTHING FOR YOU JUST NOW")
+    at(17, 3)
+    ink(244)
+    pstr("SPACE WHEN DONE")
+    purse()
+    news = 0
+    pose()
+    while 1:
+        stir()
+        k = menukey()
+        if k == 65 and job == 0 and offer:
+            job = offer
+            jobat = offat
+            dest = offat
+            offer = 0
+            paid = 0
+            at(15, 3)
+            pap(16)
+            ink(46)
+            pstr("ACCEPTED, AND COURSE SET")
+        if k == 32 or k == 13:
+            return
+        parade(640)
+
+def crc(b):
+    # mix one bit into the check number
+    h = chk << 1
+    if b:
+        h = h + 1
+    if h & 256:
+        h = (h & 255) ^ 29
+    chk = h
+
+def put(v, n):
+    # pack the low n bits of v into the code
+    while n > 0:
+        b = v & 1
+        v = v >> 1
+        crc(b)
+        if b:
+            cd[ci] = cd[ci] + cw
+        cw = cw << 1
+        if cw == 32:
+            cw = 1
+            ci = ci + 1
+        n = n - 1
+
+def get(n):
+    v = 0
+    w = 1
+    while n > 0:
+        b = 0
+        if cd[ci] & cw:
+            b = 1
+            v = v + w
+        crc(b)
+        w = w << 1
+        cw = cw << 1
+        if cw == 32:
+            cw = 1
+            ci = ci + 1
+        n = n - 1
+    return v
+
+def rewind():
+    ci = 0
+    cw = 1
+    chk = 90
+
+def save():
+    # cargo is counted as sold here
+    a = cash
+    for g in range(8):
+        for i in range(own[g]):
+            a = a + pr[g] - (pr[g] >> 4)
+            if a > 30000:
+                a = 30000
+    for i in range(12):
+        cd[i] = 0
+    rewind()
+    put(a, 15)
+    put(kills, 10)
+    put(cur, 4)
+    put(fuel, 5)
+    put(missiles, 3)
+    put(hold > 20, 1)
+    put(laser, 2)
+    put(cooler, 1)
+    put(boost, 1)
+    put(autodock, 1)
+    put(tale, 3)
+    put(job, 2)
+    put(jobat, 4)
+    put(chk, 8)
+    blank()
+    at(3, 3)
+    ink(51)
+    pstr("SAVE CODE")
+    at(5, 3)
+    ink(250)
+    pstr("WRITE THIS DOWN, OR COPY IT WITH THE MOUSE:")
+    at(8, 10)
+    ink(226)
+    p = 13
+    for i in range(12):
+        # each letter depends on the one before
+        p = cd[i] ^ ((p + (i << 1) + i + 7) & 31)
+        putch(ABC[p])
+        if i == 3 or i == 7:
+            putch(32)
+            putch(32)
+    at(11, 3)
+    ink(250)
+    pstr("PRESS C ON THE TITLE SCREEN TO COME BACK TO THIS MOMENT.")
+    at(12, 3)
+    pstr("ANY CARGO ABOARD IS COUNTED AS SOLD AT TODAY'S PRICES HERE.")
+    at(15, 3)
+    ink(244)
+    pstr("PRESS ANY KEY TO CARRY ON PLAYING")
+    while key() == 0:
+        stir()
+
+def load():
+    # type a code in. 1 if it was good
+    blank()
+    at(3, 3)
+    ink(51)
+    pstr("ENTER YOUR SAVE CODE")
+    at(5, 3)
+    ink(250)
+    pstr("12 LETTERS AND NUMBERS. BACKSPACE CORRECTS, ENTER GIVES UP.")
+    n = 0
+    while 1:
+        at(8, 10)
+        ink(226)
+        for i in range(12):
+            if i < n:
+                putch(ABC[cd[i]])
+            else:
+                putch(45)
+            if i == 3 or i == 7:
+                putch(32)
+                putch(32)
+        if n == 12:
+            break
+        k = 0
+        while k == 0:
+            stir()
+            k = key()
+        if k == 13:
+            return 0
+        if (k == 8 or k == 95) and n > 0:
+            n = n - 1
+        for i in range(32):
+            if ABC[i] == k:
+                cd[n] = i
+                n = n + 1
+                break
+    p = 13
+    for i in range(12):
+        k = cd[i]
+        cd[i] = k ^ ((p + (i << 1) + i + 7) & 31)
+        p = k
+    rewind()
+    cash = get(15)
+    kills = get(10)
+    cur = get(4)
+    fuel = get(5)
+    missiles = get(3)
+    hold = 20
+    if get(1):
+        hold = 40
+    laser = get(2)
+    cooler = get(1)
+    boost = get(1)
+    autodock = get(1)
+    tale = get(3)
+    job = get(2)
+    jobat = get(4)
+    k = chk
+    n = get(8)
+    if n == k and cur < 12 and jobat < 12 and laser < 3 and fuel < 31 and missiles < 5 and cash <= 30000:
+        return 1
+    at(11, 3)
+    ink(196)
+    pstr("THAT CODE IS NOT RIGHT. CHECK IT AND TRY AGAIN. PRESS ANY KEY.")
+    while key() == 0:
+        stir()
+    return 0
+
+def dock():
+    lobby()
+    while 1:
+        stir()
+        k = menukey()
+        if k == 49:
+            trade()
+            lobby()
+        if k == 50:
+            yard()
+            lobby()
+        if k == 51:
+            chart()
+            lobby()
+        if k == 52:
+            jobs()
+            lobby()
+        if k == 53:
+            save()
+            lobby()
+        if k == 54:
+            lesson()
+            lobby()
+        if k == 32:
+            return 1
+        if k == 81:
+            return 0
+        parade(640)
+
+def newgame():
+    cash = 150
+    kills = 0
+    fuel = 20
+    missiles = 2
+    hold = 20
+    laser = 0
+    cooler = 0
+    boost = 0
+    autodock = 0
+    cur = 0
+    tale = 0
+    job = 0
+    jobat = 0
+
+def main():
+    while 1:
+        k = intro()
+        if k == 0:
+            return
+        while inp():
+            stir()
+        newgame()
+        if k == 2:
+            if load() == 0:
+                continue
+        dest = cur
+        for g in range(8):
+            own[g] = 0
+        market()
+        while 1:
+            arrived()
+            if dock() == 0:
+                break
+            while inp():
+                stir()
+            if fly() == 0:
+                break
+            while inp():
+                stir()
