@@ -7,6 +7,7 @@ Games, demos and tools for the [Feersum MicroBeast](https://github.com/atoone/Mi
 | | What it is | Paste this | Type this |
 |---|---|---|---|
 | [**BIGBEAST**](#bigbeast) | The MicroBeast megademo, with music and drums | `BIGBEAST.txt` | `BIGBEAST` |
+| [**SPELLBEAST**](#spellbeast) | A talking spelling toy. The Z80 makes the voice itself. No PC needed | `SPELL.txt` | `SPELL` |
 | [**ROADHOG**](#roadhog) | A racing game on the LED display. No PC needed | `ROADHOG.txt` | `ROADHOG` |
 | [**VOID80**](#void80) | Solid 3D space trading and combat | `VOID80.txt` | `VOID80` |
 | [**DEEP80**](#deep80) | A torchlit dungeon roguelike | `DEEP80.txt` | `DEEP80` |
@@ -56,6 +57,27 @@ The serial port keeps time for the music. Every character sent down the wire is 
 | Q | Quit |
 
 Space and Q also work on the MicroBeast's keyboard.
+
+## SPELLBEAST
+
+![SPELLBEAST](images/spellbeast.gif)
+
+Your MicroBeast can talk. [Hear it](sounds/spellbeast.wav) (recorded from the emulator).
+
+This is in the spirit of the talking spelling toys of 1978. They had a special speech chip, the TMS5100, which modelled a human throat: a buzz or a hiss going through ten filters, 8,000 times a second. Here the Z80 does those sums itself, in very nearly real time, from speech in the chip's own data format. There are 84 seconds of it in 17K.
+
+| Key | Game |
+|---|---|
+| 1 | **Spell:** it says ten words, and you type them. Two tries each |
+| 2 | **Say:** it shows a word, waits for you to say it, then says it |
+| 3 | **Guess:** find the mystery word, with seven wrong guesses allowed |
+| 4 | **Talk:** press letters and numbers to hear them |
+| V | Loudness, from 1 (cleanest) to 4 (loudest), which is where it starts |
+| Q | Quit, from the menu |
+
+There are 80 words over four levels, from CAT to CHRYSANTHEMUM. Enter checks a word, Backspace rubs out, Up says it again, and Down or Esc goes back to the menu. All the keys work on the MicroBeast's keyboard or in PuTTY, and it is happy at any speed.
+
+You can [teach it other words](docs/TECHNICAL.md#spellbeast).
 
 ## ROADHOG
 
@@ -193,6 +215,7 @@ Change PuTTY to match (Change Settings > Serial > Speed), then press Enter. If y
 | `tools` | The assembler, and the packer for GET |
 | `ripper` | [Makes JUKEBOX tunes](ripper/README.md) from your own ZX Spectrum tapes |
 | `emulator` | Runs the real MicroBeast firmware without a window, for testing and for making the pictures |
+| `sounds` | What SPELLBEAST sounds like |
 | `docs` | [How it all works](docs/TECHNICAL.md), and the traps to avoid |
 
 Every file has been installed and checked on emulated machines with firmware 1.6, 1.7 and 1.8, and most of them have been played on a real, hand-built MicroBeast.

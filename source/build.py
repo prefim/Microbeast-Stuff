@@ -25,7 +25,7 @@ run('beastie','beastie_gen.py'); save('BEASTIE',R('out/BEASTIE.gen'))
 save('DROP80',beastify(R('drop80/DROP80.ASM'),'DROP80')); save('DEEP80',beastify(R('deep80/DEEP80.ASM'),'DEEP80'))
 run('mega80','build.py'); save('MEGA80',beastify(R('mega80/MEGA80.ASM'),'MEGA80'))
 run('void80','build_mb.py'); save('VOID80',beastify(R('void80/VOID80MB.ASM'),'VOID80'))
-run('bigbeast','build_big.py'); run('roadhog','build_hog.py'); run('jukebox','build_juke.py')
+run('bigbeast','build_big.py'); run('roadhog','build_hog.py'); run('jukebox','build_juke.py'); run('spell','build_spell.py')
 bad=0
 for f in sorted(os.listdir('out')):
     n,e=os.path.splitext(f)

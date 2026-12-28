@@ -108,6 +108,27 @@ def beastie():
     b,f=go(['BEASTIE'],'BEASTIE',fast=False,ms=100,wait=1500)
     for k in range(4): f.roll(2.5); b.send(' ')
     f.save('beastie')
+def spellbeast():
+    b,f=go(['SPELL'],'SPELL',fast=False,ms=100,wait=2500); v=Vars(b,'SPELL'); f.t.feed(b.out())
+    def ready():
+        """until it is waiting for a key, which it shows by counting very fast"""
+        for i in range(200):
+            f.roll(.1); a=set()
+            for k in range(7): b.run(.4); a.add(v.byte('RSEED'))
+            if len(a)>5 and v.byte('WARM')==26: return
+    while v.byte('WARM')<26: b.run(500); f.t.feed(b.out())
+    f.roll(1); b.send('1'); ready(); b.send('C'); ready(); f.roll(.4)
+    def word():
+        o='';k=0
+        while v.byte('WTXT',k): o+=chr(v.byte('WTXT',k)); k+=1
+        return o
+    for c in word(): b.send(c); f.roll(.5)
+    b.send('\r'); ready(); f.roll(.3)
+    b.send('\x1b'); f.roll(.6); b.send('3'); ready(); b.send('A'); ready()
+    w=word()
+    for c in (w[0],'X',w[2],w[1],w[3:] or w[0]):
+        b.send(c[0]); f.roll(.8)
+    f.roll(2.5); f.save('spellbeast')
 def jukebox():
     b,f=go(['JUKEBOX','BIGBEAST-BT'],'JUKEBOX',fast=False,ms=100,wait=2500); f.roll(.5); f.f[-1].save(H+'/../images/jukebox.png')
 def roadhog():
@@ -137,6 +158,6 @@ def roadhog():
         if s=='SOVER': over+=1
         b.run(60); f.take()
     f.save('roadhog')
-A=dict(ROADHOG=roadhog,BEASTIE=beastie,JUKEBOX=jukebox,DROP80=drop80,DEEP80=deep80,BIGBEAST=bigbeast,VOID80=void80)
+A=dict(ROADHOG=roadhog,SPELL=spellbeast,BEASTIE=beastie,JUKEBOX=jukebox,DROP80=drop80,DEEP80=deep80,BIGBEAST=bigbeast,VOID80=void80)
 if __name__=="__main__":
     for n in (sys.argv[1:] or A): A[n]()

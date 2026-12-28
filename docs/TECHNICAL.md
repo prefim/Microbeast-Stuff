@@ -59,6 +59,24 @@ python emulator/film.py     # makes the pictures. Also needs ffmpeg
 - The main loop makes one sample of sound and sends one bit to the LED chips, over and over. That gives about 44 frames a second. The game runs once per frame, with interrupts off and keys read straight from the matrix
 - The three rows of each LED character are the lanes. SEGS and CARS hold the shapes, and NEWCOL makes the traffic
 
+## SPELLBEAST
+
+- The TMS5100 makes 8000 samples a second, each needing about 20 multiplications. A Z80 at 8MHz has only 1000 clocks for each sample, so every multiplication is a look up: 128 tables of 256 bytes hold A x B / 128. One filter stage takes about 57 clocks
+- The sums are done in 8 bits, where the chip used 14. Each word has a loudness gain, chosen so that nothing overflows
+- It takes about 1.1 seconds to work out one second of speech. Each piece is worked out first, then played. Letters are kept once made, and are got ready while it waits for keys
+- Playing sends 25 one-bit pulses for each sample, by adding the sample to a running total and sending the carry
+- Loudness 2 to 4 boost the sound and flatten the peaks. Loudness 4 also favours high tones, which the small speaker does best
+- Memory: pages 36H and 37H hold the multiplication tables, 38H and 39H the words being said, and 3AH to 3FH the letters. RAM above the B: drive is free on a standard machine
+
+**To change the words** you need Linux, git, gcc, make, and Python with numpy and scipy:
+
+1. Edit `source/spell/words.py`. Each level must have 20 words of up to 16 letters
+2. Run `sh source/spell/voice/setup.sh` once. It fetches Flite, which does the talking
+3. Run `python source/spell/voice/voice.py`, which makes `voice.txt`
+4. Run `python source/build.py --install`
+
+There is about 5K free for longer words. The build stops with an error if the speech reaches 8000H.
+
 ## JUKEBOX and its tune files
 
 JUKEBOX lists up to 16 `.BT` files from the current drive, or from B: if there are none there. A tune file brings its own player, and is loaded at 1000H:
