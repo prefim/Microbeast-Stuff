@@ -23,6 +23,9 @@ For anyone writing programs for the MicroBeast, or changing these ones. The best
 - RC2014 programs that read buttons on port 0 will read the keyboard instead
 - The speaker is tiny. Keep tunes above about 200Hz. Moving a low tune up an octave works well
 
+- The arrow keys on the MicroBeast's keyboard changed in firmware 1.8. Up, down, right, left are 81H, 82H, 83H, 84H. Before that, up, down, left, right were 80H, 81H, 82H, 83H. Firmware 1.7 says it is 1.8, so BEASTIO.INC looks for the timer routine at FDBB instead
+- In firmware 1.6 the keyboard interrupt puts the normal memory pages back. If you page something else into 4000H to BFFFH, turn interrupts off while you use it
+
 ## Building
 
 `python source/build.py` builds everything and compares it with `com`. Add `--install` to update `com`, `paste` and `asm`.
