@@ -28,6 +28,12 @@ These are the exact files it was made and tested with:
 | `TRANTOR.TAP` | Trantor: The Last Stormtrooper | David Whittaker | 3 min 15 s | `TRANTOR-BT.txt` |
 | `STNSTEEL.TAP` | Stainless Steel | No credit found | 1 min 6 s | `SSTEEL-BT.txt` |
 
+## Jet Set Willy on the piano
+
+`JETSET.TAP` (Jet Set Willy, Software Projects, 1984) makes something different: `JSWPIANO.txt`, a version of [PIANO](../README.md#piano) that plays the title tune and the in-game tune on the LED display. Paste it into GET, then type `JSWPIANO`.
+
+## If a tape isn't recognised
+
 The name of your file doesn't matter, because tapes are recognised by what is inside them. Other copies of the same games should work too, as long as the game itself hasn't been compressed or changed. If one isn't recognised, compare it with these:
 
 | Tape file | Size in bytes | SHA-1 |
@@ -38,6 +44,7 @@ The name of your file doesn't matter, because tapes are recognised by what is in
 | `Future_Games_-_Side_1.tzx` | 100080 | `f72bcf1f5197dabd3bff11cded351a47be094d22` |
 | `TRANTOR.TAP` | 47841 | `6f1049e08708a15488edf7fec360238b967c7356` |
 | `STNSTEEL.TAP` | 44663 | `c1d075ec3257cd76e2ea43b1a6c02d8cb9b50bf8` |
+| `JETSET.TAP` | 33154 | `8f262ef399d2135c5440a1a9ea1286971f8b86a9` |
 
 To get the SHA-1 of a file in Windows: `certutil -hashfile AGENTX.TAP SHA1`
 
@@ -49,9 +56,10 @@ This repository doesn't supply tape files or say where to find them. Please don'
 
 `convert.py` turns that into a list of changes, folds up the repeats, and joins it to `player.src`, a five voice player for the MicroBeast. Most voices are moved up an octave, because the MicroBeast's speaker is too small for low notes. The drums are kept click for click.
 
-Two are done differently:
+Three are done differently:
 
 - **Chronos** has its own player translated for the MicroBeast by `chronos.py`, giving each instruction the same time as on a Spectrum. The game's own unpacker is run first
 - **Stainless Steel** is a plain list of notes, so it is simply read
+- **Jet Set Willy** is two plain lists of notes, read by `source/piano/build_piano.py`. In the game, each lost life changes the pitch of the in-game tune. This is the version with all your lives
 
 To add another game you need to find its player, work out where it keeps its pitches and widths, and write a recorder in `games.py`. The three Tim Follin ones are the best examples to copy.

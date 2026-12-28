@@ -149,6 +149,16 @@ def copybeast():
         f.t.g[16]=[(' ',7,0)]*80
         for i in range(n): b.send('1234'[v.byte('SEQ',i)]); f.roll(.45)
     f.save('copybeast')
+def piano():
+    b,f=go(['PIANO'],'PIANO',fast=False,wait=3000); b.send('1'); b.run(32600)
+    for n in range(12*15):
+        b.run(1000/15); g,_=b.segs(); B=b.bright(); im=Image.new('RGB',(720,60),(16,5,5)); d=ImageDraw.Draw(im)
+        for i in range(24):
+            for k,(p,q) in enumerate(SEG):
+                on=g[i]>>k&1; v=int(40+215*(B[i][k]/255)**.5) if on else 0; o=4+i*30
+                d.line((o+p[0]*2.5,10+p[1]*2.5,o+q[0]*2.5,10+q[1]*2.5),fill=(v,v//5,v//8) if on else (30,9,9),width=3)
+        f.f.append(im)
+    f.ms=1000/15; f.save('piano')
 def chess():
     b,f=go(['CHESS'],'CHESS',fast=False,ms=250,wait=9000); v=Vars(b,'CHESS'); f.t.feed(b.out())
     for i in range(4): b.send('l'); b.run(2200); f.t.feed(b.out())
@@ -185,6 +195,6 @@ def roadhog():
         if s=='SOVER': over+=1
         b.run(60); f.take()
     f.save('roadhog')
-A=dict(CHESS=chess,SAY=say,CLOCK=clock,COPY=copybeast,ROADHOG=roadhog,SPELL=spellbeast,BEASTIE=beastie,JUKEBOX=jukebox,DROP80=drop80,DEEP80=deep80,BIGBEAST=bigbeast,VOID80=void80)
+A=dict(PIANO=piano,CHESS=chess,SAY=say,CLOCK=clock,COPY=copybeast,ROADHOG=roadhog,SPELL=spellbeast,BEASTIE=beastie,JUKEBOX=jukebox,DROP80=drop80,DEEP80=deep80,BIGBEAST=bigbeast,VOID80=void80)
 if __name__=="__main__":
     for n in (sys.argv[1:] or A): A[n]()

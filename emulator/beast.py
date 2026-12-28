@@ -30,6 +30,9 @@ class Beast:
         g=(C.c_uint16*24)(); b=(C.c_uint8*24)(); L.b_led(g,b); return "".join(FONT.get(x,'?') for x in g)
     def segs(s):
         g=(C.c_uint16*24)(); b=(C.c_uint8*24)(); L.b_led(g,b); return list(g),list(b)
+    def bright(s):
+        """the brightness of every stroke: 24 characters of 16"""
+        b=(C.c_uint8*384)(); L.b_bri(b); return [list(b[16*i:16*i+16]) for i in range(24)]
     def mem(s,a,n=1): r=L.b_ram(); return bytes(r[a+i] for i in range(n))
     def spk(s):
         o=(C.c_double*20000)(); n=L.b_spk(o,20000); return list(o[:n])

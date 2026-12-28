@@ -140,8 +140,8 @@ class Reader:
         return None                     # anything else only changes how it is printed
     def absrel(s,x): m=re.match(r"([a-z]+)([',]*)",x); s.rel='cdefgab'.index(m[1][0])+7*(4+m[2].count("'")-m[2].count(','))
     def sub(s,span): sv=s.i; s.i=span; r=s.music(); s.i=sv; return r
-def read(path,start=None):
-    s=Reader(open(path,encoding='utf-8').read()); s.bar=[]; score=None; i=0; depth=0
+def read(path,text=None):
+    s=Reader(text or open(path,encoding='utf-8').read()); s.bar=[]; score=None; i=0; depth=0
     # find the variables, and where the music starts
     while i<len(s.t):
         x=s.t[i]

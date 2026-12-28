@@ -12,6 +12,7 @@ Games, demos and tools for the [Feersum MicroBeast](https://github.com/atoone/Mi
 | [**SAY**](#say) | Speaks anything you type, or reads a file aloud | `SAY.txt` | `SAY` |
 | [**CLOCK**](#clock) | A talking clock with chimes and an alarm | `CLOCK.txt` | `CLOCK` |
 | [**COPYBEAST**](#copybeast) | A memory game with lights and notes. No PC needed | `COPY.txt` | `COPY` |
+| [**PIANO**](#piano) | The LED display becomes a piano and plays along. No PC needed | `PIANO.txt` | `PIANO` |
 | [**ROADHOG**](#roadhog) | A racing game on the LED display. No PC needed | `ROADHOG.txt` | `ROADHOG` |
 | [**VOID80**](#void80) | Solid 3D space trading and combat | `VOID80.txt` | `VOID80` |
 | [**DEEP80**](#deep80) | A torchlit dungeon roguelike | `DEEP80.txt` | `DEEP80` |
@@ -44,7 +45,7 @@ Drive B: always powers up empty, and `A:RESTORE` brings your saved copy back. Wi
 
 After adding files, run `A:WRITE` again.
 
-**They won't all fit at once.** Drive B: holds 246K and everything here comes to 290K. Leaving out MEGA80 and one or two others is enough. `ERA NAME.COM` makes room by deleting a file.
+**They won't all fit at once.** Drive B: holds 246K and everything here comes to 306K. Leave out MEGA80, and a few others that you use least. `ERA NAME.COM` makes room by deleting a file.
 
 ---
 
@@ -149,6 +150,14 @@ It can't change the date.
 ![COPYBEAST](images/copybeast.gif)
 
 Watch and listen, then repeat the pattern with keys 1 to 4. It gets longer and faster. You have six seconds for each key. It's quickest to play straight from the LEDs, on the MicroBeast's own keyboard. Q quits.
+
+## PIANO
+
+![PIANO](images/piano.gif)
+
+Plays the Blue Danube, louder than JUKEBOX does, while the keys light up on the LED display. Each character is one white key, its lower left stroke, and the black key next to it, its upper middle stroke. Press 1 to play. Any key stops the tune, and Q quits from the menu.
+
+If you have a tape of Jet Set Willy, you can [make a version](ripper/README.md#jet-set-willy-on-the-piano) that plays both tunes from the game.
 
 ## ROADHOG
 

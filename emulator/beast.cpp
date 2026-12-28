@@ -37,6 +37,7 @@ void b_send(const uint8_t*d,int n){ if(host.empty()&&rxnext<t_ps)rxnext=t_ps+chr
 int b_pending(){return host.size();} long b_over(){return overrun;} long b_bad(){return badbaud;} void b_term(int d){termdiv=d;} int b_div(){return divisor;}
 int b_recv(uint8_t*d,int n){ int k=out.size()<(size_t)n?out.size():n; memcpy(d,out.data(),k); out.erase(out.begin(),out.begin()+k); return k;}
 void b_led(uint16_t*s,uint8_t*b){for(int i=0;i<24;i++){s[i]=dig[i].seg;int m=0;for(int j=0;j<15;j++)m=dig[i].bri[j]>m?dig[i].bri[j]:m;b[i]=m;}}
+void b_bri(uint8_t*b){for(int i=0;i<24;i++)memcpy(b+16*i,dig[i].bri,16);}
 int b_spk(double*o,int n){int k=spk.size()<(size_t)n?spk.size():n;for(int i=0;i<k;i++)o[i]=spk[i]/1e9;spk.clear();return k;}
 void b_map(uint8_t*o){memcpy(o,pg,4);}
 void b_run(double ms){ uint64_t end=t_ps+(uint64_t)(ms*1e9);

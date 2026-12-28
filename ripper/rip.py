@@ -5,7 +5,7 @@
   python rip.py *.tap *.tzx                several
   python rip.py -o myfolder TRANTOR.TAP    choose where the results go
 
-For each tune it knows, it writes NAME.BT, and NAME-BT.txt to paste into GET. The file name of the tape doesn't matter:
+For each tune it knows, it writes NAME.BT, and NAME-BT.txt to paste into GET. Jet Set Willy makes an LED piano program instead. The file name of the tape doesn't matter:
 it is recognised by what is inside. On Windows you can also drag tape files onto this script."""
 import os,sys,glob,time
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/../tools']
@@ -18,6 +18,7 @@ TUNES=[
  dict(file='FUTURE',see=(0xAA50,"F3AF3287AE3285AE32BBAC32D5"),run=g.future,led='FUTURE GAMES - T FOLLIN',title='FUTURE GAMES by Tim Follin',g=4,through=True,shift=(2,2,2,1)),
  dict(file='TRANTOR',see=(0xA92E,"AF328CC6F3CD83C67E3216C532"),run=g.trantor,led='TRANTOR - D WHITTAKER',title='TRANTOR by David Whittaker',g=1,loop=3130,shift=(2,2),rate=18570.,wide=9.,cap=80,pt=16,po=25),
  dict(file='SSTEEL',see=(0xE79E,"67DD6B6A0E10AF08AF47B7A708"),run=g.steel,led='STAINLESS STEEL',title='STAINLESS STEEL - Mikro-Gen 1986',g=1,shift=(2,1),rate=3.5e6/96,duty=(56,56)),
+ dict(file='JSWPIANO',see=(0x96A6,"016400AF5E53D3FE15200353EE18"),title='JET SET WILLY, for the LED piano'),
 ]
 def find(bl):
     for b in bl:
@@ -31,6 +32,10 @@ def rip(path,out):
     bl=g.blocks(open(path,'rb').read()); t,parts=find(bl); n=os.path.basename(path)
     if not t: print("%s: no tune here that I know. See ripper/README.md for the list"%n); return False
     print("%s: found %s"%(n,t['title'])); t0=time.time()
+    if t['file']=='JSWPIANO':                    # a program, not a tune for JUKEBOX
+        sys.path.append(HERE+'/../source/piano'); from build_piano import willy; at,code=parts[0]; b,_=willy(code[0x8000-at:])
+        os.makedirs(out,exist_ok=True); p=os.path.join(out,t['file']); open(p+'.COM','wb').write(b); open(p+'.txt','w',newline='').write(pack(t['file']+'.COM',b))
+        print("  wrote %s.txt (paste this into GET) and %s.COM, %d bytes. Then type %s"%(p,t['file'],len(b),t['file'])); return True
     if t['file']=='CHRONOS': b=chronos.rip(*parts)
     else:
         def tell(s): print("\r  listening... %d:%02d"%(s//60,s%60),end='',flush=True)

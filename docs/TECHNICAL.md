@@ -107,6 +107,12 @@ There is about 5K free for longer words. The build stops with an error if the sp
 - Moves are tried in order: the biggest capture first, then the move that worked best in a similar place
 - The LEVELS table sets how deep each level goes and how many positions it may look at. `pieces.py` holds the pictures, and `tables.py` the values of the squares
 
+## PIANO
+
+- Each LED has its own brightness, on page 1 of the display chips, at 16 x character + stroke. The chips are at I2C addresses A0H (left) and A6H (right). PIANO draws the keyboard once, then only changes brightnesses
+- A message to the chips would interrupt the sound if it was sent all at once. So all 96 of them, a dim one and a lit one for each key, are worked out in advance as a list of steps, and every turn of the sound loop sends one step. The list is read with the stack pointer. Every turn takes the same time whether or not there is anything to send, so the LEDs can't be heard
+- Volume: a voice is only as loud as its share of the time. PIANO plays two notes at once, each with two of its four voices, and the notes of a chord take turns. That is about 4.5dB louder than four separate notes
+
 ## Classical tunes
 
 `source/classics/classics.py` reads [LilyPond](https://lilypond.org) scores, shares the notes between five voices and makes `.BT` files. `lily.py` understands enough of the language for the scores in that folder, and perhaps not for others. To add one, put the score in `scores` and add a line to `PIECES`. Notes go up an octave to suit the small speaker. Please only add music that is out of copyright, from a score that you may share.
