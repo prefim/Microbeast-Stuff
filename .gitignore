@@ -7,3 +7,8 @@ source/mega80/MEGA80.COM
 emulator/third_party/
 emulator/build/
 emulator/libbeast.so
+tunes/
+*.tap
+*.TAP
+*.tzx
+*.TZX
