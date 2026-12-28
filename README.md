@@ -139,7 +139,22 @@ Finds every tune (`.BT` file) on the disk and lists up to 16 of them, on the scr
 | Enter | Play it. Any key stops it |
 | Q | Quit |
 
-The BIGBEAST tune is included. Each tune file brings its own player, so any style of beeper music can be added. The format is in the [technical notes](docs/TECHNICAL.md#jukebox-and-its-tune-files).
+The BIGBEAST tune is included. Music from old games isn't, because it isn't ours to share, but if you have the tape files you can **[rip your own](ripper/README.md)**:
+
+```
+python ripper/rip.py AGENTX.TAP
+```
+
+That knows the tunes from these tapes:
+
+- `CHRON.TAP` (Chronos)
+- `AGENTX.TAP` (Agent X)
+- `Agent_X_2.tzx` (Agent X II)
+- `Future_Games_-_Side_1.tzx` (Future Games, side 1)
+- `TRANTOR.TAP` (Trantor: The Last Stormtrooper)
+- `STNSTEEL.TAP` (Stainless Steel)
+
+Each tune file brings its own player, so any style of beeper music can be added. The format is in the [technical notes](docs/TECHNICAL.md#jukebox-and-its-tune-files).
 
 ## BEASTIE
 
@@ -176,6 +191,7 @@ Change PuTTY to match (Change Settings > Serial > Speed), then press Enter. If y
 | `asm` | Each program as one complete 8080/Z80 assembler listing |
 | `source` | What the listings are built from. `python source/build.py` rebuilds everything and needs only Python 3 |
 | `tools` | The assembler, and the packer for GET |
+| `ripper` | [Makes JUKEBOX tunes](ripper/README.md) from your own ZX Spectrum tapes |
 | `emulator` | Runs the real MicroBeast firmware without a window, for testing and for making the pictures |
 | `docs` | [How it all works](docs/TECHNICAL.md), and the traps to avoid |
 

@@ -30,6 +30,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+**A few bytes of the ZX Spectrum ROM**, about 100 of them, are in `ripper/games.py` and `ripper/chronos.py`. The old music players used them as random numbers for their drums. Amstrad have kindly given their permission for the redistribution of their copyrighted material but retain that copyright.
+
 ## Not included
 
 `emulator/setup.sh` downloads these, and they keep their own licences:
@@ -40,4 +42,4 @@ SOFTWARE.
 
 ## A note on tunes
 
-The only tune included is our own. Music from old games belongs to its composers and publishers, so please don't add it here.
+The only tune included is our own. Music from old games belongs to its composers and publishers, so please don't add it here. The [ripper](ripper/README.md) makes tunes from tapes you already have, and contains none of the music itself.
