@@ -12,7 +12,7 @@ def tab(gain,dead):
 def engine():
     st=""
     for j in range(9,-1,-1): st+="SG%d:\tLXI\tH,4000H\n\tSUB\tM\n\tMOV\tC,L\n\tMOV\tL,A\n\tMOV\tB,A\n\tMOV\tA,C\n\tADD\tM\n\tSTA\t%s+1\n\tMOV\tA,B\n"%(j,"SG%d"%(j+1) if j<9 else "DUMMY")
-    R={"STAGES":st,"ZERO":"".join("\tSTA\tSG%d+1\n"%j for j in range(10)),"PATCH":"".join("\tLXI\tD,SG%d\n\tCALL\tSETK\n"%j for j in range(10)),"SDM":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*25}
+    R={"STAGES":st,"ZERO":"".join("\tSTA\tSG%d+1\n"%j for j in range(10)),"PATCH":"".join("\tLXI\tD,SG%d\n\tCALL\tSETK\n"%j for j in range(10)),"SDA":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*12,"SDB":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*11,"SD1":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*1}
     t=open(H+'/speech.inc').read()
     for k,v in R.items(): t=t.replace("@%s@"%k,v)
     return t+"DUMMY:\tDS\t2\nENT:"+db(EN)+"PITT:"+db(PT)+"KBITS:\tDB\t5,5,4,4,4,4,4,3,3,3,0\nKTAB:\n"+"".join(dw([k*32 for k in KT[j]]) for j in range(10))

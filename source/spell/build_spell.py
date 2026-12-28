@@ -4,7 +4,7 @@ from words import PHRASES as PH,LEVELS; VOC=" ".join(LEVELS).split()
 V=[l.split() for l in open('voice.txt') if l[0]!='#']; V=[(n,int(g),int(k),h) for n,g,k,h in V]; db=lambda v,n=24:"".join("\tDB\t"+",".join(map(str,v[i:i+n]))+"\n" for i in range(0,len(v),n)); dw=lambda v,n=12:"".join("\tDW\t"+",".join(str(x&65535) for x in v[i:i+n])+"\n" for i in range(0,len(v),n))
 st=""
 for j in range(9,-1,-1): st+="SG%d:\tLXI\tH,4000H\n\tSUB\tM\n\tMOV\tC,L\n\tMOV\tL,A\n\tMOV\tB,A\n\tMOV\tA,C\n\tADD\tM\n\tSTA\t%s+1\n\tMOV\tA,B\n"%(j,"SG%d"%(j+1) if j<9 else "DUMMY")
-R={"STAGES":st,"ZERO":"".join("\tSTA\tSG%d+1\n"%j for j in range(10)),"PATCH":"".join("\tLXI\tD,SG%d\n\tCALL\tSETK\n"%j for j in range(10)),"SDM":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*25,"IO":open('../common/BEASTIO.INC').read()}
+R={"STAGES":st,"ZERO":"".join("\tSTA\tSG%d+1\n"%j for j in range(10)),"PATCH":"".join("\tLXI\tD,SG%d\n\tCALL\tSETK\n"%j for j in range(10)),"SDA":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*12,"SDB":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*11,"SD1":"\tMOV\tA,E\n\tADD\tC\n\tMOV\tE,A\n\tSBB\tA\n\tANI\t8\n\tORA\tD\n\tOUT\t24H\n"*1,"IO":open('../common/BEASTIO.INC').read()}
 def tab(gain,dead):
     o=[]
     for i in range(256):
@@ -33,7 +33,7 @@ d="SOUNDS:\n"+"".join("\tDW\tS%d\n"%i for i in range(len(V)))+"VOCAB:\n"+"".join
 for i,(n,g,k,h) in enumerate(V): d+="; %s\nS%d:\tDB\t%d,%d\n"%(n,i,g,k)+db(list(bytes.fromhex(h)))
 R["DATA"]=d
 o=eq+open('spell.src').read()
-for k,v in R.items(): assert o.count("@%s@"%k)==1,k; o=o.replace("@%s@"%k,v)
+for k,v in R.items(): assert "@%s@"%k in o,k; o=o.replace("@%s@"%k,v)
 b,y=assemble(o); assert y['LTB']&255==0 and y['SCR']&255==0 and y['CHP']&255==0 and y['NOI']&255==0,(hex(y['SCR']),hex(y['CHP']))
 assert y['ENDS0']<0x4000,hex(y['ENDS0']); assert 0x100+len(b)<0x8000; assert sum(x[2] for x in V[:26])<=486
 assert [v[0] for v in V]==list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')+names+VOC,'voice.txt does not match words.py: run voice/voice.py'

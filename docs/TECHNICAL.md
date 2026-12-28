@@ -9,7 +9,7 @@ For anyone writing programs for the MicroBeast, or changing these ones. The best
 - Speed: divisor 6 = 19200, 3 = 38400, 2 = 57600, 1 = 115200. The BIOS sets 19200 only at a cold start
 - Firmware 1.6 to 1.8: BIOS at EA00, BDOS entry DC06, CCP at D400
 - A: is ROM and B: is RAM
-- The speaker is bit 3 of port 24H. Keep the other bits as they were: they belong to the serial port
+- The speaker is bit 3 of port 24H. Keep the other bits as they were: they belong to the serial port. It is the OUT2 pin of the 16C550, which is low when the bit is 1
 - The keyboard is read at port 0, with the row on the top half of the address: `MVI A,row` then `IN 0`. A pressed key reads as 0
 - Fixed BIOS calls in 1.6 and later: FDFA version, FDF7 play a note (D octave 2-6, E 0-11, C tenths), FDD6 write an LED character (HL segments, A column), FDD3 LED brightness, FDD0 read the clock (HL = 7 bytes in BCD: second, minute, hour, day of the week, day, month, year)
 
@@ -70,6 +70,8 @@ python emulator/film.py     # makes the pictures. Also needs ffmpeg
 - The sums are done in 8 bits, where the chip used 14. Each word has a loudness gain, chosen so that nothing overflows
 - It takes about 1.1 seconds to work out one second of speech. Each piece is worked out first, then played. Letters are kept once made, and are got ready while it waits for keys
 - Playing sends 25 one-bit pulses for each sample, by adding the sample to a running total and sending the carry
+- Half way through each sample it moves to the average of that one and the next. Without this, a copy of the speech an octave or two up comes out as harshness, and the MicroBeast's speaker is far better at those high tones than at speech
+- The pulses must be evenly spaced. An extra delay once per sample makes silence whistle at 4kHz, so the extra work is split between neighbouring pulses, where it cancels out
 - Loudness 2 to 4 boost the sound and flatten the peaks. Loudness 4 also favours high tones, which the small speaker does best
 - Memory: pages 36H and 37H hold the multiplication tables, 38H and 39H the words being said, and 3AH to 3FH the letters. RAM above the B: drive is free on a standard machine
 
