@@ -303,8 +303,10 @@ Gives the MicroBeast up to 14 more drives, nearly all of 8MB, on a CompactFlash 
 
 **Don't plug the module in as it comes.** It answers at port 10H, where the MicroBeast has the chip that runs its LEDs and clock, and the two would fight. It has to be moved to port 30H. On a version 2 module, with the power off:
 
+![Where to cut the track, and where the wire goes](images/cf-module.png)
+
 1. Turn it over and find the two short white lines beside the 74HCT138 chip. Cut the track that runs between them
-2. Solder an insulated wire from the pad marked CS0, next to the cut, to the pad for address **30**. The RC2014's own page has a picture of the pads. Its picture shows a wire to 20, which is **wrong here**: that is the MicroBeast's serial port
+2. Solder an insulated wire from the pad marked CS0, next to the cut, to the pad for address **30**. The picture on the RC2014's own page shows a wire to 20, which is **wrong here**: that is the MicroBeast's serial port
 3. With a meter, check that CS0 now connects to 30 and to nothing else nearby
 
 An RC2014 will no longer find the module at 10H. If you want to use it in both, fit a small switch between the two addresses instead of the wire.
