@@ -43,6 +43,7 @@ On Linux, with git, g++, Python 3 and Pillow:
 sh emulator/setup.sh        # fetches the firmware and builds the emulator
 python emulator/test.py     # installs every paste file on three firmware versions
 python emulator/test_chess.py   # checks the chess moves against known answers
+python emulator/test_card.py    # checks CFDRIVE with a badly behaved card
 python emulator/film.py     # makes the pictures. Also needs ffmpeg
 ```
 
@@ -73,7 +74,7 @@ python emulator/film.py     # makes the pictures. Also needs ffmpeg
 - Half way through each sample it moves to the average of that one and the next. Without this, a copy of the speech an octave or two up comes out as harshness, and the MicroBeast's speaker is far better at those high tones than at speech
 - The pulses must be evenly spaced. An extra delay once per sample makes silence whistle at 4kHz, so the extra work is split between neighbouring pulses, where it cancels out
 - Loudness 2 to 4 boost the sound and flatten the peaks. Loudness 4 also favours high tones, which the small speaker does best
-- Memory: pages 36H and 37H hold the multiplication tables, 38H and 39H the words being said, and 3AH to 3FH the letters. RAM above the B: drive is free on a standard machine
+- Memory: pages 36H and 37H hold the multiplication tables, 38H and 39H the words being said, and 3AH to 3FH the letters. RAM above the B: drive is free on a standard machine. CFDRIVE uses 35H, so it isn't in the way
 
 **To change the words** you need Linux, git, gcc, make, and Python with numpy and scipy:
 
@@ -112,6 +113,16 @@ There is about 5K free for longer words. The build stops with an error if the sp
 - Each LED has its own brightness, on page 1 of the display chips, at 16 x character + stroke. The chips are at I2C addresses A0H (left) and A6H (right). PIANO draws the keyboard once, then only changes brightnesses
 - A message to the chips would interrupt the sound if it was sent all at once. So all 96 of them, a dim one and a lit one for each key, are worked out in advance as a list of steps, and every turn of the sound loop sends one step. The list is read with the stack pointer. Every turn takes the same time whether or not there is anything to send, so the LEDs can't be heard
 - Volume: a voice is only as loud as its share of the time. PIANO plays two notes at once, each with two of its four voices, and the notes of a chord take turns. That is about 4.5dB louder than four separate notes
+
+## CFDRIVE
+
+- **Where it lives:** 409 bytes go in the spare space at the end of the BIOS. The rest is in page 35H, which is set aside for drive B: but never used, because B: ends just before the end of 34H. The page is put at 8000H only while the driver works, with interrupts off
+- It changes six entries in the BIOS jump table: warm boot, home, select, track, read and write. Drives A: and B: go straight on to the old routines
+- CP/M needs a table and a 256 byte map of used blocks for every drive, always in sight. There isn't room for 14, so there is one, and it is swapped with copies in page 35H when the drive changes. CP/M always selects a drive before using it, so it never notices
+- The card has 512 byte sectors and CP/M 128 byte records. One sector is kept in memory. It is written out when it is full, when another is needed, after a directory change and on a warm boot
+- **Waiting for the card:** after a command, wait for busy (bit 7 of the status) to go off **and** for data ready (bit 3) to come on. With the card and module used here, busy went off early anywhere from once in about 130 transfers to once in many thousand. Code that only looks at busy, as the RC2014's does, then reads or writes rubbish. CFDRIVE asks twice, and also checks the error bit, and that the card isn't still waiting for data when it should have had it all
+- Before each use it checks that the driver is still there. If something has written over page 35H, you get an error instead of a crash
+- The layout is the RC2014's: 8MB drives, 4K blocks, 512 directory entries, 32 sectors to a track, with one spare track on the first drive only
 
 ## Classical tunes
 
